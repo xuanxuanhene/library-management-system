@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}图书检索{% endblock %}
+{% block content %}
+
+<div class="py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0" style="color: #1a4d30; font-weight: 700;">
+                <i class="bi bi-book me-2" style="color: #4a8d64;"></i>图书检索
+            </h2>
+            <small class="text-muted">共 {{ books|length }} 本图书</small>
+        </div>
+        {% if g.user.role in ('admin','librarian') %}
+        <a href="{{ url_for('book_new') }}" class="btn btn-primary" style="padding: 0.55rem 1.3rem;">
+            <i class="bi bi-plus-lg me-1"></i>添加图书
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- 搜索卡片 -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body" style="padding: 1.5rem;">
+            <form method="get" class="row g-2">
+                <div class="col-md-4">
+                    <div class="position-relative">
+                        <i class="bi bi-search position-absolute" style="left: 1rem; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+                        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="书名 / 作者 / ISBN" style="padding-left: 2.5rem;">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <select name="category" class="form-select" onchange="this.form.submit()">
+                        <option value="">全部分类</option>
+                        {% for c in categories %}
+                        <option value="{{ c.id }}" {% if selected_category == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="sort" class="form-select">
+                        <option value="new" {% if sort == 'new' %}selected{% endif %}>最新入库</option>
+                        <option value="popular" {% if sort == 'popular' %}selected{% endif %}>借阅最多</option>
+                        <option value="rating" {% if sort == 'rating' %}selected{% endif %}>评分最高</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <div class="d-flex align-items-center h-100" style="padding-left: 0.5rem;">
+                        <input class="form-check-input" type="checkbox" name="available" value="1" id="avail" {% if available_only %}checked{% endif %}>
+                        <label class="form-check-label ms-2" for="avail" style="color: #475569;">仅显示可借</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>搜索</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 列表卡片 -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 44px;">#</th>
+                            <th style="width: 56px;">封面</th>
+                            <th>书名</th>
+                            <th>作者</th>
+                            <th>分类</th>
+                            <th>ISBN</th>
+                            <th>馆藏位置</th>
+                            <th style="width: 110px;">库存</th>
+                            <th style="width: 100px;">评分</th>
+                            <th style="width: 100px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for b in books %}
+                    <tr>
+                        <td class="small" style="color: #94a3b8;">{{ loop.index }}</td>
+                        <td>
+                            {% if b.cover %}
+                                <img src="{{ url_for('static', filename=b.cover) }}" class="mini-cover" alt="封面">
+                            {% else %}
+                                <div class="mini-cover-placeholder"><i class="bi bi-book"></i></div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('book_detail', book_id=b.id) }}" style="color: #2d6b47; text-decoration: none; font-weight: 500;">
+                                {{ b.title }}
+                            </a>
+                        </td>
+                        <td class="small">{{ b.author or '-' }}</td>
+                        <td class="small">{{ b.category_name or '-' }}</td>
+                        <td class="small" style="color: #64748b;">{{ b.isbn or '-' }}</td>
+                        <td class="small" style="color: #64748b;">{{ b.location or '-' }}</td>
+                        <td>
+                            <span class="badge {{ 'bg-success' if b.available_copies > 0 else 'bg-danger' }}" style="font-size: 0.75rem; padding: 0.35em 0.75em;">
+                                {{ b.available_copies }}/{{ b.total_copies }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if b.avg_score and b.avg_score > 0 %}
+                                <span style="color: #c9a86a; font-weight: 500;">★</span>
+                                <span class="small" style="color: #475569;">{{ '%.1f'|format(b.avg_score) }}</span>
+                            {% else %}
+                                <small class="text-muted">—</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('book_detail', book_id=b.id) }}" class="btn btn-sm btn-outline-primary">
+                                详情
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="10" class="text-center py-5">
+                            <div style="color: #dbe8dd; font-size: 2.5rem;">
+                                <i class="bi bi-search"></i>
+                            </div>
+                            <div class="text-muted mt-2 small">没有找到匹配的图书</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

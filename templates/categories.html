@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}分类管理{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-plus-circle text-primary"></i> 添加分类</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" class="row g-2">
+                    <input type="hidden" name="action" value="add">
+                    <div class="col-12">
+                        <label class="form-label">分类名称</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">描述</label>
+                        <textarea name="description" rows="3" class="form-control"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary w-100"><i class="bi bi-save"></i> 添加</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-tags text-primary"></i> 已有分类</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light"><tr><th>ID</th><th>名称</th><th>图书数量</th><th>描述</th><th>操作</th></tr></thead>
+                    <tbody>
+                    {% for c in categories %}
+                    <tr>
+                        <td>{{ c.id }}</td>
+                        <td>{{ c.name }}</td>
+                        <td><span class="badge bg-info">{{ c.book_count }}</span></td>
+                        <td class="small text-muted">{{ c.description or '-' }}</td>
+                        <td>
+                            {% if c.book_count == 0 %}
+                            <form method="post" class="d-inline">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="id" value="{{ c.id }}">
+                                <button class="btn btn-sm btn-outline-danger"
+                                        data-confirm="确认删除分类「{{ c.name }}」？"
+                                        data-confirm-title="删除分类"
+                                        data-confirm-ok="确认删除"
+                                        data-confirm-danger="1">删除</button>
+                            </form>
+                            {% else %}
+                            <small class="text-muted">含图书</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">暂无分类</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

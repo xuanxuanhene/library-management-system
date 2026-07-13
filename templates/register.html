@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}读者注册 - 智慧图书馆{% endblock %}
+{% block content %}
+<div class="row justify-content-center my-4">
+    <div class="col-md-7 col-lg-6">
+
+        <div class="card border-0 shadow-lg" style="border-radius:20px;background:#faf7f0;overflow:hidden;">
+            <!-- 顶部绿色横幅 -->
+            <div style="background:linear-gradient(135deg,#2d6b47 0%,#5fa87c 100%);padding:1.75rem 2rem 2.25rem;color:#fff;text-align:center;">
+                <div class="d-flex align-items-center justify-content-center mb-2" style="gap:0.6rem;">
+                    <i class="bi bi-mortarboard-fill fs-4"></i>
+                    <span class="small" style="letter-spacing:3px;">SMART LIBRARY</span>
+                </div>
+                <h3 class="mb-1" style="font-family:'Georgia','Songti SC',serif;font-weight:600;">创建您的读者账号</h3>
+                <small style="opacity:0.85;">在书页之间，遇见更好的自己</small>
+            </div>
+
+            <div class="p-4 p-md-5">
+
+                {# ========== 错误/提示消息 ========== #}
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            {% if category == 'success' %}
+                                <div class="alert mb-3 py-2 px-3 small" style="background:rgba(16,185,129,0.1);color:#047857;border-left:4px solid #10b981;border-radius:8px;border-top:none;border-right:none;border-bottom:none;">
+                                    <i class="bi bi-check-circle-fill me-1"></i>{{ message }}
+                                </div>
+                            {% else %}
+                                <div class="alert mb-3 py-2 px-3 small" style="background:rgba(245,158,11,0.08);color:#b45309;border-left:4px solid #f59e0b;border-radius:8px;border-top:none;border-right:none;border-bottom:none;">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ message }}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="post" action="{{ url_for('register') }}" class="needs-validation" novalidate autocomplete="off">
+                    {# 假字段占位：吸收浏览器自动填充，避免污染真实字段 #}
+                    <input type="text" style="display:none" tabindex="-1" aria-hidden="true">
+                    <input type="password" style="display:none" tabindex="-1" aria-hidden="true">
+
+                    {# ========== 第一步：昵称 ========== #}
+                    <div class="mb-4">
+                        <label class="form-label small mb-1" style="color:#2a3f33;font-weight:500;">
+                            <i class="bi bi-person-circle me-1" style="color:#2d6b47;"></i>昵称 <span style="color:#c98b6f;">*</span>
+                            <span class="ms-1 small fw-light" style="color:#89958a;">（展示给其他读者）</span>
+                        </label>
+                        <input type="text" name="nickname" class="form-control" required
+                               placeholder="例如：书海漫游者" autocomplete="off">
+                    </div>
+
+                    {# ========== 第二步：联系方式（手机号 + 邮箱）========== #}
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2" style="gap:0.5rem;">
+                            <span style="width:4px;height:18px;background:#2d6b47;border-radius:2px;"></span>
+                            <h6 class="mb-0" style="color:#1a4d30;font-weight:600;">联系方式</h6>
+                            <span class="small" style="color:#89958a;">用于找回密码与通知</span>
+                        </div>
+
+                        <div class="row g-3 mb-2">
+                            <div class="col-md-6">
+                                <label class="form-label small mb-1" style="color:#2a3f33;font-weight:500;">
+                                    <i class="bi bi-phone me-1" style="color:#2d6b47;"></i>手机号 <span style="color:#c98b6f;">*</span>
+                                </label>
+                                <input type="tel" name="phone" class="form-control" required pattern="^1[3-9]\d{9}$"
+                                       placeholder="11 位手机号" autocomplete="tel">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small mb-1" style="color:#2a3f33;font-weight:500;">
+                                    <i class="bi bi-envelope me-1" style="color:#2d6b47;"></i>邮箱 <span style="color:#c98b6f;">*</span>
+                                </label>
+                                <input type="email" name="email" class="form-control" required
+                                       placeholder="user@example.com" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+
+                    {# ========== 第三步：密码 ========== #}
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2" style="gap:0.5rem;">
+                            <span style="width:4px;height:18px;background:#5fa87c;border-radius:2px;"></span>
+                            <h6 class="mb-0" style="color:#1a4d30;font-weight:600;">设置密码</h6>
+                        </div>
+                        <div class="row g-3 mb-2">
+                            <div class="col-md-6">
+                                <label class="form-label small mb-1" style="color:#2a3f33;font-weight:500;">
+                                    <i class="bi bi-lock me-1" style="color:#2d6b47;"></i>密码 <span style="color:#c98b6f;">*</span>
+                                    <span class="ms-1 small fw-light" style="color:#89958a;">（6 位以上）</span>
+                                </label>
+                                <input type="password" name="password" class="form-control" required minlength="6"
+                                       placeholder="至少 6 位" id="pwd1" autocomplete="new-password">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small mb-1" style="color:#2a3f33;font-weight:500;">
+                                    <i class="bi bi-lock-fill me-1" style="color:#2d6b47;"></i>确认密码 <span style="color:#c98b6f;">*</span>
+                                </label>
+                                <input type="password" name="password2" class="form-control" required minlength="6"
+                                       placeholder="再次输入密码" id="pwd2" autocomplete="new-password">
+                            </div>
+                        </div>
+                        <div class="mb-2 small" id="pwdHint" style="display:none;"></div>
+                    </div>
+
+                    {# ========== 提交按钮 ========== #}
+                    <button type="submit" class="btn w-100 fw-semibold"
+                            style="background:linear-gradient(135deg,#2d6b47,#4a8d64);color:#fff;border:none;border-radius:11px;box-shadow:0 8px 20px rgba(45,107,71,0.3);padding:0.75rem 1rem;">
+                        <i class="bi bi-person-plus-fill me-1"></i> 创建我的读者账号
+                    </button>
+
+                    <div class="text-center mt-3 pt-2">
+                        <small style="color:#5a6b5a;">
+                            已注册？
+                            <a href="{{ url_for('login') }}" class="fw-semibold text-decoration-none" style="color:#2d6b47;">
+                                立即登录 <i class="bi bi-arrow-right-short"></i>
+                            </a>
+                        </small>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+        {# ========== 底部小提示 ========== #}
+        <div class="text-center mt-3 small" style="color:#89958a;">
+            <i class="bi bi-shield-lock-fill"></i>
+            您的信息将被安全保存，仅用于图书馆相关通知
+        </div>
+
+    </div>
+</div>
+
+{# ========== 样式 ========== #}
+<style>
+.form-control {
+    background:#faf7f0;
+    border:1.5px solid #dbe8dd;
+    border-radius:11px;
+    padding:0.65rem 0.9rem;
+    color:#2a3f33;
+    transition:all 0.2s ease;
+    font-size:0.95rem;
+}
+.form-control:focus {
+    background:#fff;
+    border-color:#4a8d64;
+    box-shadow:0 0 0 4px rgba(74,141,100,0.15);
+    color:#2a3f33;
+}
+.form-control::placeholder { color:#a8b5a8; }
+input[type="tel"] { font-family:'SF Mono',Monaco,Consolas,monospace; letter-spacing:1px; }
+</style>
+
+{# ========== 密码实时校验 ========== #}
+<script>
+const p1 = document.getElementById('pwd1');
+const p2 = document.getElementById('pwd2');
+const hint = document.getElementById('pwdHint');
+
+function checkPwd() {
+    if (!p1.value && !p2.value) {
+        hint.style.display = 'none';
+        return;
+    }
+    if (p1.value.length > 0 && p1.value.length < 6) {
+        hint.style.display = 'block';
+        hint.style.color = '#b45309';
+        hint.innerHTML = '<i class="bi bi-exclamation-circle"></i> 密码至少需要 6 位';
+        return;
+    }
+    if (p2.value.length > 0 && p1.value !== p2.value) {
+        hint.style.display = 'block';
+        hint.style.color = '#dc2626';
+        hint.innerHTML = '<i class="bi bi-x-circle-fill"></i> 两次输入的密码不一致';
+        return;
+    }
+    if (p1.value.length >= 6 && p1.value === p2.value) {
+        hint.style.display = 'block';
+        hint.style.color = '#047857';
+        hint.innerHTML = '<i class="bi bi-check-circle-fill"></i> 密码一致且符合要求';
+        return;
+    }
+    hint.style.display = 'none';
+}
+p1.addEventListener('input', checkPwd);
+p2.addEventListener('input', checkPwd);
+</script>
+{% endblock %}

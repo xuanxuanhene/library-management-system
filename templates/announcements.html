@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}公告管理{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-megaphone text-primary"></i> 发布新公告</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" class="row g-2">
+                    <div class="col-12">
+                        <label class="form-label">标题</label>
+                        <input type="text" name="title" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">内容</label>
+                        <textarea name="content" rows="6" class="form-control"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary w-100"><i class="bi bi-send"></i> 发布</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-list text-primary"></i> 历史公告</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for a in items %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ a.title }}</h6>
+                            <small class="text-muted">{{ a.author_name or '系统' }} · {{ a.created_at }}</small>
+                            {% if a.content %}<p class="mb-0 mt-1">{{ a.content }}</p>{% endif %}
+                        </div>
+                        <form method="post" action="{{ url_for('announcement_delete', aid=a.id) }}">
+                            <button class="btn btn-sm btn-outline-danger"
+                                    data-confirm="确认删除公告《{{ a.title }}》？"
+                                    data-confirm-title="删除公告"
+                                    data-confirm-ok="确认删除"
+                                    data-confirm-danger="1"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <div class="list-group-item text-center text-muted small py-4">暂无公告</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

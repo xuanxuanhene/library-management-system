@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+
+<div class="py-4">
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 1rem;">
+                <div class="card-body text-center" style="padding: 2rem;">
+                    <div class="mb-3 detail-cover-wrap">
+                        {% if book.cover %}
+                            <img src="{{ url_for('static', filename=book.cover) }}" class="detail-cover" alt="封面">
+                        {% else %}
+                            <div class="detail-cover-placeholder">
+                                <i class="bi bi-book"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <h4 class="mb-1" style="color: #1a4d30; font-weight: 700;">{{ book.title }}</h4>
+                    <p class="text-muted mb-2">{{ book.author or '未知作者' }}</p>
+
+                    <!-- 平均评分 -->
+                    <div class="mb-3">
+                        {% if book.avg_score and book.avg_score > 0 %}
+                            {% for i in range(1, 6) %}
+                                {% if i <= book.avg_score|int %}
+                                    <i class="bi bi-star-fill" style="color: #c9a86a;"></i>
+                                {% elif i - 0.5 <= book.avg_score %}
+                                    <i class="bi bi-star-half" style="color: #c9a86a;"></i>
+                                {% else %}
+                                    <i class="bi bi-star" style="color: #cbd5e1;"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <small class="text-muted ms-1">{{ '%.1f'|format(book.avg_score) }} / 5.0</small>
+                            <div class="small text-muted mt-1">共 {{ book.rating_count }} 人评分</div>
+                        {% else %}
+                            <small class="text-muted"><i class="bi bi-star"></i> 暂无评分</small>
+                        {% endif %}
+                    </div>
+
+                    <span class="badge bg-primary mb-4" style="font-size: 0.8rem; padding: 0.45em 0.9em;">{{ book.category_name or '未分类' }}</span>
+
+                    <div class="d-grid gap-2">
+                        {% if g.user.role in ('admin','librarian') %}
+                            <a href="{{ url_for('book_edit', book_id=book.id) }}" class="btn btn-outline-primary">
+                                <i class="bi bi-pencil me-1"></i>编辑信息
+                            </a>
+                            <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                <i class="bi bi-trash me-1"></i>删除图书
+                            </button>
+                        {% endif %}
+                        <!-- 收藏/取消收藏 -->
+                        <form method="post" action="{{ url_for('book_favorite', book_id=book.id) }}">
+                            <button type="submit" class="btn {{ 'btn-warning' if is_favorited else 'btn-outline-warning' }} w-100">
+                                <i class="bi bi-{{ 'star-fill' if is_favorited else 'star' }} me-1"></i>
+                                {{ '取消收藏' if is_favorited else '加入书架' }}
+                            </button>
+                        </form>
+                        {% if book.available_copies == 0 and g.user.role == 'reader' %}
+                        <form method="post" action="{{ url_for('book_reserve', book_id=book.id) }}">
+                            <button class="btn btn-info w-100 text-white"><i class="bi bi-clock me-1"></i>预约此书</button>
+                        </form>
+                        {% endif %}
+                    </div>
+
+                    <!-- 我的评分 -->
+                    {% if g.user.role == 'reader' %}
+                    <div class="mt-4 text-start pt-3" style="border-top: 1px solid #dbe8dd;">
+                        <small class="text-muted mb-2 d-block" style="color: #64748b;">我的评分</small>
+                        <form method="post" action="{{ url_for('book_rate', book_id=book.id) }}" class="d-flex align-items-center gap-2">
+                            <select name="score" class="form-select form-select-sm" style="width: auto;">
+                                {% for i in range(1, 6) %}
+                                <option value="{{ i }}" {% if my_score == i %}selected{% endif %}>{{ i }} 星</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-sm btn-primary">提交</button>
+                        </form>
+                        <small class="text-muted mt-2 d-block">当前：{{ my_score|string + ' 星' if my_score else '未评分' }}</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+
+            <!-- 图书信息卡片 -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body" style="padding: 1.5rem;">
+                    <h5 class="mb-3" style="color: #1a4d30; font-weight: 600;"><i class="bi bi-info-circle text-primary me-2"></i>图书信息</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <small style="color: #64748b;">ISBN</small>
+                            <div style="color: #1a4d30; font-weight: 500;">{{ book.isbn or '-' }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <small style="color: #64748b;">出版社</small>
+                            <div style="color: #1a4d30; font-weight: 500;">{{ book.publisher or '-' }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <small style="color: #64748b;">出版年份</small>
+                            <div style="color: #1a4d30; font-weight: 500;">{{ book.publish_year or '-' }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <small style="color: #64748b;">馆藏位置</small>
+                            <div style="color: #1a4d30; font-weight: 500;">{{ book.location or '-' }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <small style="color: #64748b;">馆藏总数</small>
+                            <div style="color: #1a4d30; font-weight: 500;">{{ book.total_copies }} 册</div>
+                        </div>
+                        <div class="col-md-6">
+                            <small style="color: #64748b;">当前可借</small>
+                            <div>
+                                <span class="badge {{ 'bg-success' if book.available_copies > 0 else 'bg-danger' }}" style="font-size: 0.8rem; padding: 0.4em 0.8em;">{{ book.available_copies }} 册</span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <small style="color: #64748b;">内容简介</small>
+                            <div class="mt-1" style="color: #334155; line-height: 1.8; background: #f8fafc; padding: 1rem; border-radius: 8px; border-left: 3px solid #4a8d64;">
+                                {{ book.description or '暂无简介' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 馆员可见的借阅情况 -->
+            {% if g.user.role in ('admin','librarian') %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body" style="padding: 1.5rem;">
+                    <h5 class="mb-3" style="color: #1a4d30; font-weight: 600;"><i class="bi bi-people text-primary me-2"></i>当前借阅者</h5>
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr><th>读者</th><th>借出日期</th><th>应还日期</th><th>状态</th></tr>
+                            </thead>
+                            <tbody>
+                            {% for b in borrows %}
+                            <tr>
+                                <td><a href="{{ url_for('user_detail', user_id=b.user_id) }}" style="color: #2d6b47; text-decoration: none; font-weight: 500;">{{ b.user_name }}</a></td>
+                                <td>{{ b.borrow_date }}</td>
+                                <td>{{ b.due_date }}</td>
+                                <td>
+                                    {% if b.due_date < today_str %}
+                                        <span class="badge bg-danger">已逾期</span>
+                                    {% else %}
+                                        <span class="badge bg-primary">借阅中</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-center py-4">
+                                <i class="bi bi-inbox" style="font-size: 2rem; color: #dbe8dd;"></i>
+                                <div class="small text-muted mt-1">当前无借阅记录</div>
+                            </td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 评论区 -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body" style="padding: 1.5rem;">
+                    <h5 class="mb-3" style="color: #1a4d30; font-weight: 600;">
+                        <i class="bi bi-chat-dots text-primary me-2"></i>读者评论 <small class="text-muted" style="font-size: 0.85rem; font-weight: normal;">（{{ comments|length }} 条）</small>
+                    </h5>
+
+                    {% if g.user.role == 'reader' %}
+                    <form method="post" action="{{ url_for('book_comment', book_id=book.id) }}" class="mb-4" style="background: #f8fafc; padding: 1rem; border-radius: 10px; border: 1px solid #dbe8dd;">
+                        <textarea name="content" rows="2" class="form-control mb-2" placeholder="分享您对这本书的看法..." required style="background: #fff;"></textarea>
+                        <button class="btn btn-primary btn-sm"><i class="bi bi-send me-1"></i>发表评论</button>
+                    </form>
+                    {% endif %}
+
+                    {% for c in comments %}
+                    <div style="border-bottom: 1px solid #dbe8dd; padding-bottom: 1rem; margin-bottom: 1rem;">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong style="color: #2d6b47;">{{ c.real_name or c.user_name }}</strong>
+                                {% if c.user_score %}
+                                    <small class="ms-2" style="color: #c9a86a;">
+                                        {% for i in range(c.user_score) %}★{% endfor %}
+                                    </small>
+                                {% endif %}
+                                <small class="text-muted ms-2" style="font-size: 0.8rem;">{{ c.created_at }}</small>
+                            </div>
+                            {% if c.user_id == g.user.id or g.user.role in ('admin','librarian') %}
+                            <form method="post" action="{{ url_for('comment_delete', comment_id=c.id) }}" onsubmit="return confirm('确认删除该评论？');">
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        <p class="mb-0" style="color: #334155; line-height: 1.7;">{{ c.content }}</p>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-chat-dots" style="font-size: 2rem; color: #dbe8dd;"></i>
+                        <div class="small mt-1">还没有评论，来做第一个评论的人吧！</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 同类推荐 -->
+            {% if related %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body" style="padding: 1.5rem;">
+                    <h5 class="mb-3" style="color: #1a4d30; font-weight: 600;"><i class="bi bi-lightbulb text-primary me-2"></i>同类推荐</h5>
+                    <div class="row g-3">
+                        {% for r in related %}
+                        <div class="col-md-3 col-6">
+                            <div class="book-card h-100">
+                                <div class="book-cover" style="height: 90px;">
+                                    <i class="bi bi-book" style="font-size: 2.2rem;"></i>
+                                </div>
+                                <div class="p-2">
+                                    <h6 class="mb-1 small" style="color: #1a4d30; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ r.title }}</h6>
+                                    <small class="text-muted">{{ r.author or '-' }}</small>
+                                    <a href="{{ url_for('book_detail', book_id=r.id) }}" class="btn btn-sm btn-outline-primary mt-2 w-100">查看</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if g.user.role == 'admin' %}
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content" style="border-radius: 14px; border: none;">
+        <div class="modal-header" style="border-bottom: 1px solid #dbe8dd;">
+            <h5 class="modal-title" style="color: #1a4d30;">确认删除</h5>
+            <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">确认删除《{{ book.title }}》？该操作不可撤销。</div>
+        <div class="modal-footer" style="border-top: 1px solid #dbe8dd;">
+            <button class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+            <form method="post" action="{{ url_for('book_delete', book_id=book.id) }}">
+                <button class="btn btn-danger">确认删除</button>
+            </form>
+        </div>
+    </div></div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}系统设置{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-gear text-primary"></i> 系统设置</h2>
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0"><i class="bi bi-sliders text-primary"></i> 全局参数</h5></div>
+            <div class="card-body">
+                <form method="post" class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label">系统名称</label>
+                        <input type="text" name="library_name" class="form-control" value="{{ settings.library_name }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">默认借阅天数</label>
+                        <input type="number" name="borrow_days" class="form-control" min="1" value="{{ settings.borrow_days }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">逾期日罚款（元）</label>
+                        <input type="number" name="fine_per_day" class="form-control" step="0.1" min="0" value="{{ settings.fine_per_day }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">默认最大可借册数</label>
+                        <input type="number" name="max_borrow_default" class="form-control" min="1" value="{{ settings.max_borrow_default }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">允许续借次数</label>
+                        <input type="number" name="renew_times" class="form-control" min="0" value="{{ settings.renew_times }}">
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary"><i class="bi bi-save"></i> 保存设置</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

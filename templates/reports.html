@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}统计报表{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-bar-chart-line text-primary"></i> 统计报表</h2>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0"><i class="bi bi-trophy text-primary"></i> 热门图书 TOP 10</h5></div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light"><tr><th>排名</th><th>书名</th><th>作者</th><th>借阅次数</th></tr></thead>
+                        <tbody>
+                        {% for b in popular %}
+                        <tr>
+                            <td>
+                                <span class="badge bg-{{ 'danger' if loop.index == 1 else 'warning' if loop.index == 2 else 'info' if loop.index == 3 else 'secondary' }}">{{ loop.index }}</span>
+                            </td>
+                            <td><a href="{{ url_for('book_detail', book_id=b.id) }}" class="text-decoration-none">{{ b.title }}</a></td>
+                            <td class="small">{{ b.author or '-' }}</td>
+                            <td><strong>{{ b.borrow_count }}</strong> 次</td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0"><i class="bi bi-people-fill text-primary"></i> 借阅活跃读者</h5></div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light"><tr><th>读者</th><th>逾期次数</th><th>累计罚款</th></tr></thead>
+                        <tbody>
+                        {% for u in overdue_users %}
+                        <tr>
+                            <td><a href="{{ url_for('user_detail', user_id=u.id) }}" class="text-decoration-none">{{ u.username }} · {{ u.real_name or '' }}</a></td>
+                            <td>{{ u.overdue_count }} 次</td>
+                            <td>¥{{ u.total_fine or 0 }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">暂无数据</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white"><h5 class="mb-0"><i class="bi bi-graph-up text-primary"></i> 近 12 月借阅趋势</h5></div>
+    <div class="card-body">
+        {% set max_count = trend | map(attribute='cnt') | max if trend else 1 %}
+        {% for t in trend %}
+        <div class="d-flex align-items-center mb-2">
+            <div class="text-muted small" style="width: 90px;">{{ t.month }}</div>
+            <div class="flex-grow-1 bg-light rounded" style="height: 24px;">
+                <div class="bg-primary rounded h-100 d-flex align-items-center justify-content-end pe-2 text-white small"
+                     style="width: {{ ((t.cnt / max_count) * 100) | round if max_count > 0 else 0 }}%; min-width: 30px;">
+                    {{ t.cnt }}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-center text-muted py-3 mb-0">暂无数据</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

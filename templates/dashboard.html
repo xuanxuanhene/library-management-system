@@ -1,0 +1,476 @@
+{% extends "base.html" %}
+{% block title %}工作台 · 翠绿漂流{% endblock %}
+{% block content %}
+
+<div class="py-4" style="max-width: 1400px; margin: 0 auto;">
+
+    <!-- ========== 欢迎语 ========== -->
+    <div class="mb-5">
+        <div class="d-flex align-items-center mb-2">
+            <span class="me-3" style="display:inline-flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:16px; background:#a8d5ba; color:#1a4d30; box-shadow: 0 4px 14px rgba(74,141,100,0.18);">
+                <i class="bi bi-sunrise-fill" style="font-size:1.5rem;"></i>
+            </span>
+            <div>
+                <h2 class="mb-0" style="font-family:'Noto Serif SC','PingFang SC','STSong',serif; color:#1a4d30; font-weight:700; letter-spacing:0.03em;">
+                    你好，{{ g.user.real_name or g.user.username }}
+                </h2>
+                <p class="mb-0 mt-1" style="color:#5a6b5a; font-size:0.95rem;">
+                    欢迎回到 <span style="color:#2d6b47; font-weight:600;">{{ library_name }}</span>，愿您今天在书页间找到安宁
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 读者视角：逾期 & 即将到期提醒 ========== -->
+    {% if g.user.role == 'reader' %}
+        {% if overdue %}
+        <div class="card mb-4 border-0" style="background:#fdf2f2; border-left:4px solid #c97a7a; border-radius:16px; box-shadow: 0 4px 14px rgba(201,122,122,0.12);">
+            <div class="card-body" style="padding:1.5rem 1.75rem;">
+                <h6 class="mb-3" style="color:#8b3a34; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif; letter-spacing:0.02em;">
+                    <i class="bi bi-exclamation-triangle-fill me-2" style="color:#a84848;"></i>有 {{ overdue|length }} 本图书已逾期，请尽快归还
+                </h6>
+                {% for b in overdue %}
+                <div class="d-flex justify-content-between align-items-center mb-2" style="font-size:0.9rem;">
+                    <span style="color:#2a3f33;">
+                        <i class="bi bi-book-half me-2" style="color:#a84848;"></i>
+                        <a href="{{ url_for('book_detail', book_id=b.book_id) }}" style="color:#8b3a34; text-decoration:none; font-weight:500;">{{ b.book_title }}</a>
+                    </span>
+                    <span class="badge" style="background:#c97a7a; color:#fff; border-radius:20px; padding:0.35rem 0.75rem; font-size:0.72rem; font-weight:600;">
+                        已逾期 {{ b.days_overdue }} 天
+                    </span>
+                </div>
+                {% endfor %}
+                <a href="{{ url_for('my_borrows') }}" class="btn mt-2" style="background:#a84848; color:#fff; border-radius:10px; font-size:0.82rem; padding:0.4rem 1rem; border:none;">查看我的借阅 <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if upcoming_due %}
+        <div class="card mb-4 border-0" style="background:#fef8e5; border-left:4px solid #c9a86a; border-radius:16px; box-shadow: 0 4px 14px rgba(201,168,106,0.12);">
+            <div class="card-body" style="padding:1.5rem 1.75rem;">
+                <h6 class="mb-3" style="color:#7a5d1f; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif; letter-spacing:0.02em;">
+                    <i class="bi bi-clock-history me-2" style="color:#9a7d3f;"></i>近期到期提醒 · 共 {{ upcoming_due|length }} 本
+                </h6>
+                {% for b in upcoming_due %}
+                <div class="d-flex justify-content-between align-items-center mb-2" style="font-size:0.9rem;">
+                    <span style="color:#2a3f33;">
+                        <i class="bi bi-book-half me-2" style="color:#9a7d3f;"></i>
+                        <a href="{{ url_for('book_detail', book_id=b.book_id) }}" style="color:#7a5d1f; text-decoration:none; font-weight:500;">{{ b.book_title }}</a>
+                    </span>
+                    <span class="badge" style="background:#c9a86a; color:#4a3a1f; border-radius:20px; padding:0.35rem 0.75rem; font-size:0.72rem; font-weight:600;">
+                        还剩 {{ b.days_left }} 天（{{ b.due_date }}）
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    {% endif %}
+
+    <!-- ========== 四张统计卡片 ========== -->
+    <div class="row g-3 mb-5">
+        <!-- 馆藏总数：森林绿 -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 h-100 overflow-hidden" style="background: linear-gradient(135deg, #2d6b47 0%, #1a4d30 100%); color:#fff; border-radius:20px; box-shadow: 0 10px 28px rgba(26,77,48,0.3); position:relative;">
+                <div style="position:absolute; top:-40px; right:-40px; width:160px; height:160px; border-radius:50%; background: radial-gradient(circle, rgba(135,201,163,0.45) 0%, transparent 70%); pointer-events:none;"></div>
+                <div style="position:absolute; bottom:-50px; left:-50px; width:180px; height:180px; border-radius:50%; background: radial-gradient(circle, rgba(168,213,186,0.25) 0%, transparent 70%); pointer-events:none;"></div>
+                <div class="card-body" style="padding:1.75rem; position:relative; z-index:1;">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="icon-wrap" style="display:inline-flex; align-items:center; justify-content:center; width:54px; height:54px; border-radius:50px; background:rgba(255,255,255,0.18); backdrop-filter: blur(4px);">
+                            <i class="bi bi-book" style="font-size:1.5rem; color:#fff;"></i>
+                        </span>
+                    </div>
+                    <div style="font-size:0.85rem; opacity:0.85; letter-spacing:0.05em;">馆藏总数</div>
+                    <div class="count-num" style="font-size:2.2rem; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif; letter-spacing:0.02em; margin:0.2rem 0;">{{ stats.total_books }}</div>
+                    <div style="font-size:0.82rem; opacity:0.8;">{{ stats.unique_books }} 个品种</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 可借册数：薄荷 -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 h-100 overflow-hidden" style="background: linear-gradient(135deg, #5fa87c 0%, #4a8d64 100%); color:#fff; border-radius:20px; box-shadow: 0 10px 28px rgba(74,141,100,0.28); position:relative;">
+                <div style="position:absolute; top:-40px; right:-40px; width:160px; height:160px; border-radius:50%; background: radial-gradient(circle, rgba(168,213,186,0.5) 0%, transparent 70%); pointer-events:none;"></div>
+                <div style="position:absolute; bottom:-50px; left:-50px; width:180px; height:180px; border-radius:50%; background: radial-gradient(circle, rgba(245,247,232,0.25) 0%, transparent 70%); pointer-events:none;"></div>
+                <div class="card-body" style="padding:1.75rem; position:relative; z-index:1;">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="icon-wrap" style="display:inline-flex; align-items:center; justify-content:center; width:54px; height:54px; border-radius:50px; background:rgba(255,255,255,0.2);">
+                            <i class="bi bi-check-circle" style="font-size:1.5rem; color:#fff;"></i>
+                        </span>
+                    </div>
+                    <div style="font-size:0.85rem; opacity:0.85; letter-spacing:0.05em;">可借册数</div>
+                    <div class="count-num" style="font-size:2.2rem; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif; letter-spacing:0.02em; margin:0.2rem 0;">{{ stats.available_books }}</div>
+                    <div style="font-size:0.82rem; opacity:0.8;">当前在馆</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 注册读者：暖金 -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 h-100 overflow-hidden" style="background: linear-gradient(135deg, #c9a86a 0%, #9a7d3f 100%); color:#fff; border-radius:20px; box-shadow: 0 10px 28px rgba(154,125,63,0.3); position:relative;">
+                <div style="position:absolute; top:-40px; right:-40px; width:160px; height:160px; border-radius:50%; background: radial-gradient(circle, rgba(255,244,200,0.45) 0%, transparent 70%); pointer-events:none;"></div>
+                <div style="position:absolute; bottom:-50px; left:-50px; width:180px; height:180px; border-radius:50%; background: radial-gradient(circle, rgba(254,248,229,0.25) 0%, transparent 70%); pointer-events:none;"></div>
+                <div class="card-body" style="padding:1.75rem; position:relative; z-index:1;">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="icon-wrap" style="display:inline-flex; align-items:center; justify-content:center; width:54px; height:54px; border-radius:50px; background:rgba(255,255,255,0.22);">
+                            <i class="bi bi-people" style="font-size:1.5rem; color:#fff;"></i>
+                        </span>
+                    </div>
+                    <div style="font-size:0.85rem; opacity:0.88; letter-spacing:0.05em;">注册读者</div>
+                    <div class="count-num" style="font-size:2.2rem; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif; letter-spacing:0.02em; margin:0.2rem 0;">{{ stats.total_users }}</div>
+                    <div style="font-size:0.82rem; opacity:0.85;">人</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 借阅中：陶土 -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 h-100 overflow-hidden" style="background: linear-gradient(135deg, #c98b6f 0%, #8b5a44 100%); color:#fff; border-radius:20px; box-shadow: 0 10px 28px rgba(139,90,68,0.3); position:relative;">
+                <div style="position:absolute; top:-40px; right:-40px; width:160px; height:160px; border-radius:50%; background: radial-gradient(circle, rgba(255,210,180,0.45) 0%, transparent 70%); pointer-events:none;"></div>
+                <div style="position:absolute; bottom:-50px; left:-50px; width:180px; height:180px; border-radius:50%; background: radial-gradient(circle, rgba(245,240,224,0.22) 0%, transparent 70%); pointer-events:none;"></div>
+                <div class="card-body" style="padding:1.75rem; position:relative; z-index:1;">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="icon-wrap" style="display:inline-flex; align-items:center; justify-content:center; width:54px; height:54px; border-radius:50px; background:rgba(255,255,255,0.22);">
+                            <i class="bi bi-arrow-left-right" style="font-size:1.5rem; color:#fff;"></i>
+                        </span>
+                    </div>
+                    <div style="font-size:0.85rem; opacity:0.88; letter-spacing:0.05em;">借阅中</div>
+                    <div class="count-num" style="font-size:2.2rem; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif; letter-spacing:0.02em; margin:0.2rem 0;">{{ stats.borrowed_count }}</div>
+                    <div style="font-size:0.82rem; opacity:0.85;">逾期 {{ stats.overdue_count }} 册</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 读者：个性化推荐 ========== -->
+    {% if g.user.role == 'reader' and recommendations %}
+    <div class="card border-0 mb-4" style="background:#faf7f0; border-radius:20px; box-shadow: 0 6px 24px rgba(74,141,100,0.1);">
+        <div class="card-body" style="padding:1.75rem 2rem;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="mb-0" style="color:#1a4d30; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif; letter-spacing:0.03em;">
+                    <i class="bi bi-lightbulb-fill me-2" style="color:#c9a86a;"></i>为你推荐
+                </h5>
+                <small style="color:#5a6b5a; font-size:0.82rem;">基于您的借阅与收藏</small>
+            </div>
+            <div class="row g-3">
+                {% for b in recommendations %}
+                <div class="col-md-2 col-6">
+                    <a href="{{ url_for('book_detail', book_id=b.id) }}" style="text-decoration:none; color:inherit;">
+                    <div class="book-card h-100" style="background:#fff; border-radius:16px; border:1px solid #dbe8dd; transition: all 0.25s ease; box-shadow: 0 4px 12px rgba(74,141,100,0.06);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 24px rgba(74,141,100,0.15)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(74,141,100,0.06)';">
+                        {% if b.cover %}
+                        <div style="padding:1rem 1rem 0.5rem; text-align:center;">
+                            <img src="{{ url_for('static', filename=b.cover) }}" alt="封面" style="max-width:100%; max-height:140px; object-fit:cover; border-radius:10px; box-shadow: 0 6px 14px rgba(26,77,48,0.18);">
+                        </div>
+                        {% else %}
+                        <div style="padding:1.5rem 1rem; text-align:center; background: linear-gradient(135deg, #a8d5ba 0%, #5fa87c 100%); border-radius:16px 16px 0 0;">
+                            <i class="bi bi-book" style="font-size:2.5rem; color:#fff;"></i>
+                        </div>
+                        {% endif %}
+                        <div style="padding:0.85rem 1rem 1.1rem;">
+                            <h6 class="mb-1" style="color:#1a4d30; font-weight:600; font-size:0.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0;">{{ b.title }}</h6>
+                            <small style="color:#5a6b5a; font-size:0.78rem;">{{ b.author or '未知作者' }}</small>
+                        </div>
+                    </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ========== 新书推荐 ========== -->
+    <div class="card border-0 mb-5" style="background:#faf7f0; border-radius:20px; box-shadow: 0 6px 24px rgba(74,141,100,0.1);">
+        <div class="card-body" style="padding:1.75rem 2rem;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="mb-0" style="color:#1a4d30; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif; letter-spacing:0.03em;">
+                    <i class="bi bi-stars me-2" style="color:#4a8d64;"></i>新书推荐
+                </h5>
+                <a href="{{ url_for('book_list') }}" style="color:#4a8d64; font-size:0.85rem; text-decoration:none; font-weight:600;">
+                    浏览全部 <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="row g-3">
+                {% for b in new_books %}
+                <div class="col-md-3 col-6">
+                    <div class="book-card h-100" style="background:#fff; border-radius:16px; border:1px solid #dbe8dd; transition: all 0.25s ease; box-shadow: 0 4px 12px rgba(74,141,100,0.06); overflow:hidden;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 12px 28px rgba(74,141,100,0.18)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(74,141,100,0.06)';">
+                        {% if b.cover %}
+                        <div style="padding:1rem 1rem 0.5rem; text-align:center;">
+                            <img src="{{ url_for('static', filename=b.cover) }}" alt="封面" style="max-width:100%; max-height:150px; object-fit:cover; border-radius:10px; box-shadow: 0 6px 14px rgba(26,77,48,0.2);">
+                        </div>
+                        {% else %}
+                        <div style="padding:2rem 1rem; text-align:center; background: linear-gradient(135deg, #a8d5ba 0%, #4a8d64 100%);">
+                            <i class="bi bi-book" style="font-size:2.8rem; color:#fff;"></i>
+                        </div>
+                        {% endif %}
+                        <div style="padding:1rem 1.1rem 1.2rem;">
+                            <h6 class="mb-1" style="color:#1a4d30; font-weight:600; font-size:0.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0;">{{ b.title }}</h6>
+                            <small style="color:#5a6b5a; font-size:0.8rem;">{{ b.author or '未知作者' }}</small>
+                            <div style="margin-top:0.6rem;">
+                                <small class="badge" style="background: {{ '#e8efe3' if b.available_copies > 0 else '#fdf2f2' }}; color: {{ '#2d6b47' if b.available_copies > 0 else '#a84848' }}; border-radius:20px; padding:0.35rem 0.75rem; font-size:0.72rem; font-weight:600;">
+                                    {{ '可借 · ' + b.available_copies|string + '册' if b.available_copies > 0 else '已借完' }}
+                                </small>
+                            </div>
+                            <a href="{{ url_for('book_detail', book_id=b.id) }}" style="display:block; text-align:center; margin-top:0.85rem; padding:0.5rem 0; background:#e8efe3; color:#2d6b47; border-radius:10px; font-size:0.82rem; text-decoration:none; font-weight:600; transition: all 0.2s;" onmouseover="this.style.background='#2d6b47'; this.style.color='#fff';" onmouseout="this.style.background='#e8efe3'; this.style.color='#2d6b47';">
+                                查看详情
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12 text-center py-5" style="color:#a8b5a8;">
+                    <i class="bi bi-inbox" style="font-size:3rem; color:#dbe8dd;"></i>
+                    <div class="mt-2" style="font-size:0.9rem;">暂无新书</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 管理员：可视化图表 ========== -->
+    {% if g.user.role in ('admin','librarian') and trend_data %}
+    <div class="row g-3 mb-5">
+        <div class="col-lg-8">
+            <div class="card border-0 h-100" style="background:#faf7f0; border-radius:20px; box-shadow: 0 6px 24px rgba(74,141,100,0.1);">
+                <div class="card-body" style="padding:1.75rem 2rem;">
+                    <h5 class="mb-3" style="color:#1a4d30; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif; letter-spacing:0.03em;">
+                        <i class="bi bi-graph-up me-2" style="color:#4a8d64;"></i>月度借阅趋势
+                    </h5>
+                    <canvas id="trendChart" height="110"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 h-100" style="background:#faf7f0; border-radius:20px; box-shadow: 0 6px 24px rgba(74,141,100,0.1);">
+                <div class="card-body" style="padding:1.75rem 2rem;">
+                    <h5 class="mb-3" style="color:#1a4d30; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif; letter-spacing:0.03em;">
+                        <i class="bi bi-pie-chart me-2" style="color:#c9a86a;"></i>分类占比
+                    </h5>
+                    <canvas id="categoryChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ========== 下方区域：借记录表 + 分类 + 公告 ========== -->
+    <div class="row g-3">
+        <!-- 近期借还 -->
+        <div class="col-lg-8">
+            <div class="card border-0 h-100" style="background:#faf7f0; border-radius:20px; box-shadow: 0 6px 24px rgba(74,141,100,0.1);">
+                <div class="card-body" style="padding:1.75rem 2rem;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0" style="color:#1a4d30; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif; letter-spacing:0.03em;">
+                            <i class="bi bi-arrow-left-right me-2" style="color:#4a8d64;"></i>近期借还记录
+                        </h5>
+                        {% if g.user.role in ('admin','librarian') %}
+                        <a href="{{ url_for('borrow_manage') }}" style="color:#4a8d64; font-size:0.85rem; text-decoration:none; font-weight:600;">查看全部 <i class="bi bi-arrow-right ms-1"></i></a>
+                        {% endif %}
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table mb-0" style="color:#2a3f33;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid #dbe8dd;">
+                                    <th style="color:#1a4d30; font-weight:600; font-size:0.85rem; padding:0.75rem 0.5rem; border:none; letter-spacing:0.02em;">读者</th>
+                                    <th style="color:#1a4d30; font-weight:600; font-size:0.85rem; padding:0.75rem 0.5rem; border:none; letter-spacing:0.02em;">图书</th>
+                                    <th style="color:#1a4d30; font-weight:600; font-size:0.85rem; padding:0.75rem 0.5rem; border:none; letter-spacing:0.02em;">借出日期</th>
+                                    <th style="color:#1a4d30; font-weight:600; font-size:0.85rem; padding:0.75rem 0.5rem; border:none; letter-spacing:0.02em;">应还日期</th>
+                                    <th style="color:#1a4d30; font-weight:600; font-size:0.85rem; padding:0.75rem 0.5rem; border:none; letter-spacing:0.02em;">状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for r in recent_borrows %}
+                                <tr style="border-bottom: 1px solid #e8efe3;">
+                                    <td style="padding:0.85rem 0.5rem; color:#2a3f33;">{{ r.user_name }}</td>
+                                    <td style="padding:0.85rem 0.5rem;"><a href="{{ url_for('book_detail', book_id=r.book_id) }}" style="color:#2d6b47; text-decoration:none; font-weight:500;">{{ r.book_title }}</a></td>
+                                    <td style="padding:0.85rem 0.5rem; color:#5a6b5a; font-size:0.88rem;">{{ r.borrow_date }}</td>
+                                    <td style="padding:0.85rem 0.5rem; color:#5a6b5a; font-size:0.88rem;">{{ r.due_date }}</td>
+                                    <td style="padding:0.85rem 0.5rem;">
+                                        {% if r.status == 'borrowed' %}
+                                            {% set overdue = r.due_date < today_str if today_str is defined else false %}
+                                            <span class="badge" style="background: {{ '#fdf2f2' if overdue else '#e8efe3' }}; color: {{ '#a84848' if overdue else '#2d6b47' }}; border-radius:20px; padding:0.35rem 0.75rem; font-size:0.72rem; font-weight:600;">
+                                                {{ '已逾期' if overdue else '借阅中' }}
+                                            </span>
+                                        {% elif r.status == 'returned' %}
+                                            <span class="badge" style="background:#e8efe3; color:#2d6b47; border-radius:20px; padding:0.35rem 0.75rem; font-size:0.72rem; font-weight:600;">已归还</span>
+                                        {% else %}
+                                            <span class="badge" style="background:#e8efe3; color:#5a6b5a; border-radius:20px; padding:0.35rem 0.75rem; font-size:0.72rem; font-weight:600;">{{ r.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr><td colspan="5" class="text-center py-5" style="color:#a8b5a8;">
+                                    <i class="bi bi-inbox" style="font-size:2rem; color:#dbe8dd;"></i>
+                                    <div class="mt-2" style="font-size:0.88rem;">暂无记录</div>
+                                </td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 馆藏分类 + 公告 -->
+        <div class="col-lg-4">
+            <div class="card border-0 mb-3" style="background:#faf7f0; border-radius:20px; box-shadow: 0 6px 24px rgba(74,141,100,0.1);">
+                <div class="card-body" style="padding:1.75rem 1.75rem;">
+                    <h5 class="mb-3" style="color:#1a4d30; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif; letter-spacing:0.03em;">
+                        <i class="bi bi-pie-chart me-2" style="color:#c9a86a;"></i>馆藏分类
+                    </h5>
+                    {% set total = stats.unique_books or 1 %}
+                    {% set palette = ['#2d6b47','#4a8d64','#5fa87c','#87c9a3','#c9a86a','#9a7d3f','#c98b6f','#8b5a44','#a8b2a2','#1a4d30'] %}
+                    {% for c in by_category %}
+                    {% set color = palette[loop.index0 % palette|length] %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between" style="font-size:0.85rem; color:#2a3f33;">
+                            <span style="font-weight:600; color:#1a4d30;">{{ c.name }}</span>
+                            <span style="color:#5a6b5a;">{{ c.cnt }} 册 · {{ (c.cnt/total*100)|int }}%</span>
+                        </div>
+                        <div style="height:8px; background:#e8efe3; border-radius:20px; margin-top:0.4rem; overflow:hidden;">
+                            <div style="height:100%; width:{{ (c.cnt/total*100)|int }}%; background: linear-gradient(90deg, {{ color }} 0%, {{ color }}dd 100%); border-radius:20px; transition: width 0.6s ease;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card border-0" style="background:#faf7f0; border-radius:20px; box-shadow: 0 6px 24px rgba(74,141,100,0.1);">
+                <div class="card-body" style="padding:1.75rem 1.75rem;">
+                    <h5 class="mb-3" style="color:#1a4d30; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif; letter-spacing:0.03em;">
+                        <i class="bi bi-megaphone me-2" style="color:#4a8d64;"></i>最新公告
+                    </h5>
+                    {% for a in announcements %}
+                    <div style="border-left: 3px solid #4a8d64; padding-left: 0.9rem; margin-bottom: 1rem;">
+                        <h6 class="mb-1" style="color:#1a4d30; font-weight:600; font-size:0.92rem; margin:0; font-family:'Noto Serif SC','PingFang SC',serif;">{{ a.title }}</h6>
+                        <small style="color:#a8b5a8; font-size:0.78rem;">{{ a.created_at }}</small>
+                        {% if a.content %}<p class="mb-0 mt-1" style="color:#5a6b5a; line-height:1.65; font-size:0.85rem;">{{ a.content[:60] }}{% if a.content|length > 60 %}...{% endif %}</p>{% endif %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4" style="color:#a8b5a8;">
+                        <i class="bi bi-megaphone" style="font-size:2rem; color:#dbe8dd;"></i>
+                        <div class="mt-2" style="font-size:0.88rem;">暂无公告</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== Chart.js 图表渲染（翠绿配色） ========== -->
+{% if g.user.role in ('admin','librarian') and trend_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+(function(){
+    // 绿系调色板：森林/鼠尾草/薄荷/暖金/陶土/橄榄
+    var verdantPalette = ['#2d6b47','#4a8d64','#5fa87c','#87c9a3','#c9a86a','#9a7d3f','#c98b6f','#8b5a44','#a8b2a2','#1a4d30','#a8d5ba','#6b7763'];
+
+    var trendData = {{ trend_data | tojson }};
+    var labels = trendData.map(function(d){ return d.month || d.substr; });
+    var counts = trendData.map(function(d){ return d.cnt; });
+
+    var ctx1 = document.getElementById('trendChart');
+    if(ctx1){
+        // 创建森林绿渐变填充
+        var c = ctx1.getContext('2d');
+        var gradient = c.createLinearGradient(0, 0, 0, 260);
+        gradient.addColorStop(0, 'rgba(74,141,100,0.35)');
+        gradient.addColorStop(1, 'rgba(74,141,100,0.02)');
+
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '借阅次数',
+                    data: counts,
+                    borderColor: '#2d6b47',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#2d6b47',
+                    pointBorderWidth: 2,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a4d30',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        padding: 10,
+                        cornerRadius: 8,
+                        borderColor: '#4a8d64',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#5a6b5a', precision: 0, font: { size: 11 } },
+                        grid: { color: 'rgba(74,141,100,0.08)' }
+                    },
+                    x: {
+                        ticks: { color: '#5a6b5a', font: { size: 11 } },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    var catData = {{ category_chart_data | tojson }};
+    var ctx2 = document.getElementById('categoryChart');
+    if(ctx2){
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: catData.map(function(d){ return d.label || d.name; }),
+                datasets: [{
+                    data: catData.map(function(d){ return d.value || d.cnt || 0; }),
+                    backgroundColor: verdantPalette,
+                    borderWidth: 3,
+                    borderColor: '#faf7f0',
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#2a3f33',
+                            font: { size: 11, family: "'Noto Serif SC','PingFang SC',serif" },
+                            padding: 12,
+                            boxWidth: 12,
+                            boxHeight: 12,
+                            usePointStyle: true,
+                            pointStyle: 'circle'
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a4d30',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        padding: 10,
+                        cornerRadius: 8
+                    }
+                },
+                cutout: '65%'
+            }
+        });
+    }
+})();
+</script>
+{% endif %}
+
+{% endblock %}

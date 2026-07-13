@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}借还管理{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-arrow-left-right text-primary"></i> 借还管理</h2>
+
+<!-- 借出操作 -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm border-start border-success border-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-success"><i class="bi bi-box-arrow-right"></i> 借出登记</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" class="row g-2">
+                    <input type="hidden" name="action" value="borrow">
+                    <div class="col-12">
+                        <label class="form-label">选择读者</label>
+                        <select name="user_id" class="form-select" required>
+                            <option value="">-- 选择读者 --</option>
+                            {% for u in users %}
+                            <option value="{{ u.id }}">{{ u.username }} - {{ u.real_name or '' }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">选择图书</label>
+                        <select name="book_id" class="form-select" required>
+                            <option value="">-- 选择图书 --</option>
+                            {% for b in books %}
+                            <option value="{{ b.id }}">{{ b.title }} (ISBN:{{ b.isbn or '-' }}) - 可借{{ b.available_copies }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-success w-100"
+                                data-confirm="确认向该读者借出这本图书吗？"
+                                data-confirm-title="借出确认"
+                                data-confirm-ok="确认借出">
+                            <i class="bi bi-check-lg"></i> 确认借出
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm border-start border-primary border-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-primary"><i class="bi bi-search"></i> 筛选记录</h5>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-2">
+                    <div class="col-md-8">
+                        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="书名 / 读者 / ISBN">
+                    </div>
+                    <div class="col-md-4">
+                        <select name="status" class="form-select">
+                            <option value="">全部状态</option>
+                            <option value="borrowed" {% if status=='borrowed' %}selected{% endif %}>借阅中</option>
+                            <option value="returned" {% if status=='returned' %}selected{% endif %}>已归还</option>
+                        </select>
+                    </div>
+                    <div class="col-12"><button class="btn btn-primary w-100"><i class="bi bi-search"></i> 查询</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 借阅记录表 -->
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th><th>读者</th><th>图书</th><th>借出日期</th>
+                    <th>应还日期</th><th>归还日期</th><th>状态</th><th>罚款</th><th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in borrows %}
+            <tr class="{% if r.status == 'borrowed' and r.due_date < today_str %}table-danger{% endif %}">
+                <td>{{ r.id }}</td>
+                <td><a href="{{ url_for('user_detail', user_id=r.user_id) }}" class="text-decoration-none">{{ r.user_name or r.user_login }}</a></td>
+                <td><a href="{{ url_for('book_detail', book_id=r.book_id) }}" class="text-decoration-none">{{ r.book_title }}</a></td>
+                <td>{{ r.borrow_date }}</td>
+                <td>{{ r.due_date }}</td>
+                <td>{{ r.return_date or '-' }}</td>
+                <td>
+                    {% if r.status == 'borrowed' %}
+                        <span class="badge bg-{{ 'danger' if r.due_date < today_str else 'primary' }}">
+                            {{ '已逾期' if r.due_date < today_str else '借阅中' }}
+                        </span>
+                    {% elif r.status == 'returned' %}
+                        <span class="badge bg-success">已归还</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ status_label(r.status) }}</span>
+                    {% endif %}
+                </td>
+                <td>{% if r.fine and r.fine > 0 %}¥{{ r.fine }}{% else %}-{% endif %}</td>
+                <td>
+                    {% if r.status == 'borrowed' %}
+                    <form method="post" action="{{ url_for('do_return', borrow_id=r.id) if false else url_for('borrow_manage') }}" class="d-inline">
+                        <input type="hidden" name="action" value="return">
+                        <input type="hidden" name="borrow_id" value="{{ r.id }}">
+                        <button class="btn btn-sm btn-outline-success"
+                                data-confirm="确认归还《{{ r.book_title }}》？系统将自动计算逾期天数和罚款。"
+                                data-confirm-title="归还确认"
+                                data-confirm-ok="确认归还">归还</button>
+                    </form>
+                    <form method="post" action="{{ url_for('borrow_renew', borrow_id=r.id) }}" class="d-inline">
+                        <button class="btn btn-sm btn-outline-warning"
+                                data-confirm="确认续借《{{ r.book_title }}》？续借将延长借阅期限。"
+                                data-confirm-title="续借确认"
+                                data-confirm-ok="确认续借">续借</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="text-center text-muted py-4">暂无借阅记录</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1421 @@
+/* ============================================================
+   智慧图书馆管理系统 · 翠绿漂流（Verdant Drift）主题
+   森林绿 + 奶油白 + 大地色点缀
+   ============================================================ */
+
+/* -------- CSS 变量：翠绿漂流统一色彩体系 -------- */
+:root {
+    /* 主色：森林绿系（核心） */
+    --forest-900: #1a4d30;   /* 深森林 - 导航栏/主标题深色区 */
+    --forest-700: #2d6b47;   /* 森林   - 主按钮/强调色 */
+    --forest-500: #4a8d64;   /* 鼠尾草 - 边框/图标 */
+    --forest-400: #5fa87c;   /* 薄荷   - 焦点/hover */
+    --forest-300: #87c9a3;   /* 浅薄荷 - 装饰边框/高亮 */
+    --forest-200: #a8d5ba;   /* 淡薄荷 - 浅背景 */
+    --forest-100: #e8efe3;   /* 最淡绿 - 分区分隔/表行分隔 */
+    --forest-50:  #f2f7ef;
+
+    /* 背景：奶油/纸本色 */
+    --paper:      #f5f2e8;   /* 页面底色 */
+    --cream:      #faf7f0;   /* 卡片/内容块 */
+    --cream-warm: #f5f0e0;   /* 分区条纹/米色 */
+    --ink:        #2a3f33;   /* 正文文本 */
+    --ink-soft:   #5a6b5a;   /* 次级文本 */
+    --ink-muted:  #a8b5a8;   /* 占位符/muted */
+
+    /* 点缀：大地色 */
+    --gold:       #c9a86a;   /* 暖金 - 警告/成就金 */
+    --gold-dark:  #9a7d3f;
+    --terra:      #c98b6f;   /* 陶土 - 强调标签 */
+    --terra-dark: #8b5a44;
+    --olive:      #a8b2a2;   /* 橄榄 - 次要按钮 */
+    --olive-dark: #6b7763;
+
+    /* 语义色 */
+    --danger:      #c97a7a;
+    --danger-dark: #a84848;
+    --danger-bg:   #fdf2f2;
+    --warning:     #c9a86a;
+    --warning-dark:#9a7d3f;
+    --warning-bg:  #fef8e5;
+    --info:        #7fb3c9;
+    --info-dark:   #4a86a3;
+    --info-bg:     #e8f0f5;
+    --success:     #4a8d64;
+    --success-bg:  #e8efe3;
+
+    /* 阴影 - 柔和绿色调（替代纯黑灰） */
+    --shadow-sm: 0 2px 10px rgba(74, 141, 100, 0.08);
+    --shadow-md: 0 6px 20px rgba(74, 141, 100, 0.12);
+    --shadow-lg: 0 14px 40px rgba(74, 141, 100, 0.18);
+    --shadow-forest: 0 6px 18px rgba(45, 107, 71, 0.28);
+    --shadow-gold: 0 4px 14px rgba(201, 168, 106, 0.32);
+    --shadow-terra: 0 4px 14px rgba(201, 139, 111, 0.32);
+    --shadow-olive: 0 4px 14px rgba(168, 178, 162, 0.32);
+
+    /* 边框 */
+    --border:      #dbe8dd;
+    --border-soft: #c9dccd;
+
+    /* 圆角 - 主要卡片 18-22px / 按钮 10-12px / 徽章 20-24px */
+    --radius-sm: 8px;
+    --radius-md: 12px;      /* 输入框 */
+    --radius-btn: 11px;     /* 按钮 */
+    --radius-lg: 20px;      /* 卡片 */
+    --radius-xl: 24px;      /* 徽章 */
+}
+
+/* -------- 全局基础 -------- */
+* { box-sizing: border-box; }
+
+html, body {
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:
+        radial-gradient(ellipse at top left, rgba(168, 213, 186, 0.35) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, rgba(245, 240, 224, 0.6) 0%, transparent 50%),
+        linear-gradient(135deg, #f7f4ea 0%, #f2efe1 50%, var(--paper) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+}
+
+/* 自定义滚动条 - 淡绿色 */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track {
+    background: var(--forest-100);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--forest-300), var(--forest-500));
+    border-radius: 10px;
+    border: 2px solid var(--forest-100);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--forest-400), var(--forest-700));
+}
+
+/* 选中文字颜色 - 淡绿 */
+::selection {
+    background: var(--forest-200);
+    color: var(--forest-900);
+}
+
+/* 标题字体 - Noto Serif SC 衬线 */
+h1, h2, h3, h4, h5, h6 {
+    font-family: "Noto Serif SC", "PingFang SC", "STSong", serif;
+    color: var(--forest-900);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+/* -------- 顶部导航栏（森林绿渐变 + 毛玻璃纹理） -------- */
+.navbar {
+    background:
+        radial-gradient(circle at 90% 50%, rgba(135, 201, 163, 0.3) 0%, transparent 45%),
+        linear-gradient(135deg, var(--forest-900) 0%, var(--forest-700) 45%, var(--forest-500) 100%) !important;
+    box-shadow: 0 4px 22px rgba(26, 77, 48, 0.28),
+                0 1px 0 rgba(255, 255, 255, 0.08) inset;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(6px);
+}
+.navbar::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='44' height='44' viewBox='0 0 44 44' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M22 22l9-11-7 11 7 11-9-11z' fill='%23ffffff' opacity='0.02'/%3E%3C/svg%3E");
+    pointer-events: none;
+}
+
+.navbar .navbar-brand {
+    font-family: "Noto Serif SC", "PingFang SC", serif;
+    font-size: 1.35rem;
+    letter-spacing: 2px;
+    transition: all 0.25s ease;
+    font-weight: 700;
+    color: #fff !important;
+}
+.navbar .navbar-brand:hover {
+    transform: translateY(-1px);
+    text-shadow: 0 2px 12px rgba(168, 213, 186, 0.4);
+}
+.navbar .navbar-brand i {
+    color: var(--forest-200);
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+
+.navbar .nav-link {
+    color: rgba(255, 255, 255, 0.9) !important;
+    border-radius: 11px;
+    padding: 0.55rem 1rem !important;
+    margin: 0 2px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.navbar .nav-link:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff !important;
+    transform: translateY(-1px);
+    backdrop-filter: blur(4px);
+}
+.navbar .nav-link i {
+    margin-right: 5px;
+    opacity: 0.92;
+}
+.navbar .navbar-text { color: rgba(255, 255, 255, 0.92); }
+
+.navbar .badge.bg-white.text-primary {
+    background: var(--cream) !important;
+    color: var(--forest-700) !important;
+    border-radius: 22px;
+    padding: 0.35em 0.95em;
+    font-weight: 600;
+}
+.navbar .badge {
+    padding: 0.35em 0.9em;
+    font-weight: 600;
+    border-radius: 22px;
+}
+
+/* -------- 主内容区域 -------- */
+main.container {
+    min-height: calc(100vh - 200px);
+    padding-top: 1.75rem;
+    padding-bottom: 1.5rem;
+}
+
+/* 页面标题区（叶子图标 + 绿色标题） */
+.page-title {
+    font-family: "Noto Serif SC", "PingFang SC", serif;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--forest-900);
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    letter-spacing: 0.04em;
+}
+.page-title i {
+    color: var(--forest-500);
+    background: linear-gradient(135deg, var(--forest-100) 0%, #f5f9f0 100%);
+    padding: 0.55rem 0.65rem;
+    border-radius: 13px;
+    font-size: 1.3rem;
+    border: 1px solid var(--border);
+}
+.page-subtitle {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    margin-bottom: 0;
+}
+
+/* -------- 卡片（奶油白 + 大圆角 + 软阴影） -------- */
+.card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background:
+        linear-gradient(180deg, #ffffff 0%, var(--cream) 100%);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+.card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-3px);
+    border-color: var(--forest-300);
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--forest-100) 0%, #f7faf2 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 1.1rem 1.5rem;
+    font-weight: 600;
+    color: var(--forest-700);
+    font-size: 1.02rem;
+    letter-spacing: 0.03em;
+    font-family: "Noto Serif SC", "PingFang SC", serif;
+}
+
+.card-body {
+    padding: 1.5rem;
+    color: var(--ink);
+}
+
+/* -------- 按钮（绿色渐变 + 阴影 + hover 微上浮） -------- */
+.btn {
+    border-radius: var(--radius-btn);
+    padding: 0.6rem 1.4rem;
+    font-weight: 500;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    letter-spacing: 0.03em;
+    position: relative;
+    overflow: hidden;
+    font-family: inherit;
+}
+.btn::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+/* 主按钮 - 森林绿 */
+.btn-primary {
+    background: linear-gradient(135deg, var(--forest-500) 0%, var(--forest-700) 100%);
+    box-shadow: var(--shadow-forest);
+    color: #fff !important;
+}
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--forest-400) 0%, var(--forest-900) 100%);
+    box-shadow: 0 10px 26px rgba(26, 77, 48, 0.4);
+    transform: translateY(-2px);
+    color: #fff !important;
+}
+
+/* 成功 - 薄荷绿 */
+.btn-success {
+    background: linear-gradient(135deg, var(--forest-300) 0%, var(--forest-500) 100%);
+    box-shadow: 0 4px 14px rgba(135, 201, 163, 0.35);
+    color: #fff !important;
+}
+.btn-success:hover {
+    background: linear-gradient(135deg, var(--forest-200) 0%, var(--forest-700) 100%);
+    transform: translateY(-2px);
+    color: #fff !important;
+}
+
+/* 警告 - 暖金 */
+.btn-warning {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+    box-shadow: var(--shadow-gold);
+    color: #fff !important;
+}
+.btn-warning:hover {
+    background: linear-gradient(135deg, #d4b87e 0%, var(--gold-dark) 100%);
+    transform: translateY(-2px);
+    color: #fff !important;
+}
+
+/* 危险 - 陶土红 */
+.btn-danger {
+    background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+    box-shadow: 0 4px 14px rgba(201, 122, 122, 0.32);
+    color: #fff !important;
+}
+.btn-danger:hover {
+    background: linear-gradient(135deg, #d48a8a 0%, var(--danger-dark) 100%);
+    transform: translateY(-2px);
+    color: #fff !important;
+}
+
+/* 信息 - 水蓝 */
+.btn-info {
+    background: linear-gradient(135deg, var(--info) 0%, var(--info-dark) 100%);
+    box-shadow: 0 4px 14px rgba(127, 179, 201, 0.32);
+    color: #fff !important;
+}
+.btn-info:hover {
+    background: linear-gradient(135deg, #93c1d4 0%, var(--info-dark) 100%);
+    transform: translateY(-2px);
+    color: #fff !important;
+}
+
+/* 次要 - 橄榄 */
+.btn-secondary {
+    background: linear-gradient(135deg, var(--olive) 0%, var(--olive-dark) 100%);
+    box-shadow: var(--shadow-olive);
+    color: #fff !important;
+}
+.btn-secondary:hover {
+    background: linear-gradient(135deg, #b8c0b0 0%, var(--olive-dark) 100%);
+    transform: translateY(-2px);
+    color: #fff !important;
+}
+
+/* 轮廓按钮 */
+.btn-outline-primary {
+    border: 1.5px solid var(--forest-500);
+    color: var(--forest-700) !important;
+    background: transparent;
+}
+.btn-outline-primary:hover {
+    background: var(--forest-500);
+    border-color: var(--forest-500);
+    color: #fff !important;
+}
+.btn-outline-secondary {
+    border: 1.5px solid var(--border-soft);
+    color: var(--forest-700) !important;
+    background: var(--cream);
+}
+.btn-outline-secondary:hover {
+    background: var(--forest-100);
+    border-color: var(--forest-300);
+    color: var(--forest-900) !important;
+}
+
+.btn-sm { padding: 0.4rem 1rem; font-size: 0.85rem; }
+.btn-lg { padding: 0.85rem 1.8rem; font-size: 1.05rem; }
+
+/* -------- 表格（表头薄荷绿背景，hover 行淡绿） -------- */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--ink);
+}
+
+.table > :not(caption) > * > * {
+    padding: 0.95rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.table thead th {
+    background: linear-gradient(135deg, var(--forest-100) 0%, #f3f7ed 100%);
+    color: var(--forest-700);
+    font-weight: 600;
+    border-bottom: 2px solid var(--forest-300);
+    letter-spacing: 0.04em;
+    font-size: 0.9rem;
+    font-family: "Noto Serif SC", "PingFang SC", serif;
+}
+
+.table tbody tr {
+    transition: background 0.2s ease;
+}
+.table tbody tr:hover {
+    background: linear-gradient(90deg, var(--cream) 0%, var(--forest-100) 50%, var(--cream) 100%);
+}
+
+.table-light thead th {
+    background: linear-gradient(135deg, var(--forest-100) 0%, #f3f7ed 100%) !important;
+    color: var(--forest-700) !important;
+}
+
+/* -------- 表单（奶油输入框 + 聚焦绿色光晕） -------- */
+.form-control, .form-select {
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: 0.65rem 1rem;
+    transition: all 0.2s ease;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-family: inherit;
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--forest-500);
+    background: #ffffff;
+    box-shadow: 0 0 0 0.35rem rgba(95, 168, 124, 0.22);
+    color: var(--ink);
+}
+.form-label {
+    font-weight: 500;
+    color: var(--forest-700);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.03em;
+    font-size: 0.95rem;
+}
+
+/* -------- 徽章（圆角药丸） -------- */
+.badge {
+    padding: 0.45em 0.95em;
+    font-weight: 500;
+    border-radius: 22px;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+}
+
+/* bg-* 工具类覆盖 */
+.bg-primary {
+    background: linear-gradient(135deg, var(--forest-500) 0%, var(--forest-700) 100%) !important;
+    color: #fff !important;
+}
+.bg-success {
+    background: linear-gradient(135deg, var(--forest-300) 0%, var(--forest-500) 100%) !important;
+    color: #fff !important;
+}
+.bg-warning {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%) !important;
+    color: #fff !important;
+}
+.bg-danger {
+    background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%) !important;
+    color: #fff !important;
+}
+.bg-info {
+    background: linear-gradient(135deg, var(--info) 0%, var(--info-dark) 100%) !important;
+    color: #fff !important;
+}
+.bg-secondary {
+    background: linear-gradient(135deg, var(--olive) 0%, var(--olive-dark) 100%) !important;
+    color: #fff !important;
+}
+
+.text-primary { color: var(--forest-700) !important; }
+.text-success { color: var(--forest-500) !important; }
+.text-warning { color: var(--gold-dark) !important; }
+.text-danger  { color: var(--danger-dark) !important; }
+.text-info    { color: var(--info-dark) !important; }
+.text-secondary { color: var(--olive-dark) !important; }
+
+/* text-* 主色类 */
+.text-white { color: #fff !important; }
+
+/* -------- 提示信息 Alert（左侧竖条 + 渐变浅背景） -------- */
+.alert {
+    border: none;
+    border-left: 4px solid;
+    border-radius: var(--radius-md);
+    padding: 1rem 1.35rem;
+    box-shadow: var(--shadow-sm);
+    font-size: 0.95rem;
+}
+.alert-success {
+    background: linear-gradient(135deg, #f1f8f1 0%, var(--forest-100) 100%);
+    border-color: var(--forest-500);
+    color: var(--forest-900);
+}
+.alert-danger {
+    background: linear-gradient(135deg, #fdf2f2 0%, #f5e4e3 100%);
+    border-color: var(--danger-dark);
+    color: #6b2a28;
+}
+.alert-warning {
+    background: linear-gradient(135deg, var(--warning-bg) 0%, #fcefc8 100%);
+    border-color: var(--gold);
+    color: #7a5d1f;
+}
+.alert-info {
+    background: linear-gradient(135deg, var(--info-bg) 0%, #d6e5ed 100%);
+    border-color: var(--info-dark);
+    color: #2f5d78;
+}
+.alert .btn-close {
+    filter: grayscale(1) opacity(0.5);
+    transition: filter 0.2s;
+}
+.alert .btn-close:hover { filter: none; }
+
+/* -------- 统计卡片 Dashboard（每卡不同渐变 + 径向光晕） -------- */
+.stat-card {
+    border: none;
+    border-radius: var(--radius-lg);
+    padding: 1.85rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    box-shadow: var(--shadow-md);
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+.stat-card::before {
+    content: "";
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 170px; height: 170px;
+    background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, transparent 65%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.stat-card::after {
+    content: "";
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 60%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.stat-card .icon-wrap {
+    width: 62px; height: 62px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 16px;
+    font-size: 1.85rem;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    margin-bottom: 1rem;
+}
+
+.stat-card .stat-label {
+    font-size: 0.9rem;
+    opacity: 0.92;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+}
+.stat-card .count-num {
+    font-family: "Noto Serif SC", serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+}
+.stat-card .stat-trend {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    margin-top: 0.5rem;
+}
+
+/* 各统计卡 - 不同绿色/大地色渐变 */
+.stat-card-forest {
+    background: linear-gradient(135deg, var(--forest-500) 0%, var(--forest-700) 100%);
+}
+.stat-card-sage {
+    background: linear-gradient(135deg, var(--forest-300) 0%, var(--forest-500) 100%);
+}
+.stat-card-mint {
+    background: linear-gradient(135deg, var(--forest-200) 0%, var(--forest-400) 100%);
+}
+.stat-card-deep {
+    background: linear-gradient(135deg, var(--forest-700) 0%, var(--forest-900) 100%);
+}
+.stat-card-gold {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+}
+.stat-card-terra {
+    background: linear-gradient(135deg, var(--terra) 0%, var(--terra-dark) 100%);
+}
+.stat-card-olive {
+    background: linear-gradient(135deg, var(--olive) 0%, var(--olive-dark) 100%);
+}
+.stat-card-sky {
+    background: linear-gradient(135deg, var(--info) 0%, var(--info-dark) 100%);
+}
+
+/* -------- 图书卡片 + 封面 -------- */
+.book-card {
+    background:
+        linear-gradient(180deg, #ffffff 0%, var(--cream) 100%);
+    border-radius: var(--radius-lg);
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+}
+.book-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--forest-300);
+}
+
+.book-cover {
+    height: 165px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.4), transparent 50%),
+        linear-gradient(135deg, var(--forest-100) 0%, var(--forest-300) 50%, var(--forest-500) 100%);
+    position: relative;
+    overflow: hidden;
+}
+.book-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(
+            115deg,
+            transparent 0,
+            transparent 10px,
+            rgba(255,255,255,0.06) 10px,
+            rgba(255,255,255,0.06) 11px
+        );
+}
+.book-cover i {
+    font-size: 3.8rem;
+    color: var(--forest-900);
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 4px 12px rgba(26, 77, 48, 0.3));
+}
+
+/* -------- 进度条（绿色） -------- */
+.progress {
+    height: 10px;
+    border-radius: 10px;
+    background: var(--forest-100);
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(74, 141, 100, 0.1);
+}
+.progress-bar {
+    background: linear-gradient(90deg, var(--forest-300) 0%, var(--forest-500) 50%, var(--forest-700) 100%);
+    border-radius: 10px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* -------- 页脚（森林绿渐变） -------- */
+footer {
+    background:
+        linear-gradient(135deg, var(--forest-900) 0%, var(--forest-700) 100%);
+    color: rgba(255, 255, 255, 0.85);
+    padding: 1.85rem 1rem;
+    margin-top: 3.5rem;
+    box-shadow: 0 -4px 22px rgba(26, 77, 48, 0.2);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+}
+footer::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--forest-300), transparent);
+}
+footer small {
+    font-size: 0.87rem;
+    letter-spacing: 0.05em;
+}
+footer i { color: var(--forest-300); }
+
+/* -------- 列表组 -------- */
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.25rem;
+    transition: background 0.2s ease;
+    background: transparent;
+    color: var(--ink);
+}
+.list-group-item:last-child { border-bottom: none; }
+.list-group-item:hover { background: var(--forest-100); }
+
+/* -------- 头像（绿色渐变占位） -------- */
+.avatar-img {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--forest-100);
+    border: 3px solid var(--forest-200);
+    box-shadow: var(--shadow-sm);
+}
+.avatar-img-lg {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--forest-100);
+    border: 4px solid var(--forest-200);
+    box-shadow: var(--shadow-md);
+}
+.avatar-placeholder {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--forest-200) 0%, var(--forest-500) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--forest-900);
+    font-size: 2.5rem;
+    box-shadow: var(--shadow-sm);
+    font-family: "Noto Serif SC", serif;
+}
+.avatar-placeholder-lg {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--forest-200) 0%, var(--forest-500) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--forest-900);
+    font-size: 3.5rem;
+    box-shadow: var(--shadow-md);
+    font-family: "Noto Serif SC", serif;
+}
+.avatar-wrap-sm {
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* -------- 封面（统一绿色系） -------- */
+.cover-img {
+    width: 100px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: var(--forest-100);
+    box-shadow: var(--shadow-sm);
+    border: 2px solid var(--border);
+}
+.cover-placeholder {
+    width: 100px;
+    height: 140px;
+    border-radius: 10px;
+    background:
+        radial-gradient(circle at 25% 25%, rgba(255,255,255,0.4), transparent 50%),
+        linear-gradient(135deg, var(--forest-200) 0%, var(--forest-400) 50%, var(--forest-700) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 2.5rem;
+    box-shadow: var(--shadow-sm);
+}
+.cover-preview { flex-shrink: 0; }
+
+.mini-cover {
+    width: 44px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--forest-100);
+    box-shadow: 0 1px 3px rgba(74, 141, 100, 0.15);
+    border: 1px solid var(--border);
+    vertical-align: middle;
+}
+.mini-cover-placeholder {
+    width: 44px;
+    height: 60px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, var(--forest-300) 0%, var(--forest-500) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.1rem;
+}
+
+.detail-cover-wrap { margin-bottom: 1rem; }
+.detail-cover {
+    max-width: 210px;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    background: var(--forest-100);
+    box-shadow: var(--shadow-md);
+    border: 3px solid var(--border);
+    object-fit: cover;
+}
+.detail-cover-placeholder {
+    max-width: 210px;
+    height: 280px;
+    margin: 0 auto;
+    border-radius: var(--radius-lg);
+    background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,0.45), transparent 50%),
+        linear-gradient(135deg, var(--forest-300) 0%, var(--forest-500) 50%, var(--forest-900) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+}
+.detail-cover-placeholder::after {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+        repeating-linear-gradient(110deg,
+            transparent 0, transparent 12px,
+            rgba(255,255,255,0.06) 12px, rgba(255,255,255,0.06) 13px);
+}
+.detail-cover-placeholder i {
+    color: #fff;
+    font-size: 5rem;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.25));
+    position: relative;
+    z-index: 1;
+}
+
+/* -------- 文件上传 input -------- */
+input[type="file"] {
+    background: var(--cream);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: 0.45rem;
+    transition: border-color 0.2s ease;
+    color: var(--ink);
+}
+input[type="file"]:hover { border-color: var(--forest-400); }
+
+input[type="file"]::file-selector-button {
+    background: linear-gradient(135deg, var(--forest-500) 0%, var(--forest-700) 100%);
+    color: white;
+    border: none;
+    padding: 0.55rem 1.1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-right: 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    letter-spacing: 0.03em;
+    font-family: inherit;
+}
+input[type="file"]::file-selector-button:hover {
+    background: linear-gradient(135deg, var(--forest-400) 0%, var(--forest-900) 100%);
+    box-shadow: 0 4px 12px rgba(26, 77, 48, 0.3);
+}
+
+/* -------- 空状态 -------- */
+.empty-state {
+    text-align: center;
+    padding: 3.5rem 1rem;
+    color: var(--ink-soft);
+}
+.empty-state i {
+    font-size: 3.5rem;
+    color: var(--forest-200);
+    margin-bottom: 1rem;
+    display: block;
+}
+.empty-state h5 {
+    color: var(--forest-700);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-family: "Noto Serif SC", serif;
+}
+
+/* -------- 状态标签脉冲动画 -------- */
+.badge-pulse {
+    animation: leaf-pulse 2.2s ease-in-out infinite;
+}
+@keyframes leaf-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.05); }
+}
+
+/* -------- 工具类 -------- */
+.shadow-green-sm { box-shadow: var(--shadow-sm); }
+.shadow-green-md { box-shadow: var(--shadow-md); }
+.shadow-green-lg { box-shadow: var(--shadow-lg); }
+
+.text-green-primary { color: var(--forest-900); }
+.text-green-soft    { color: var(--forest-500); }
+.text-green-muted   { color: var(--ink-soft); }
+
+.bg-green-soft {
+    background: linear-gradient(135deg, var(--forest-100) 0%, #f7faf2 100%) !important;
+}
+.bg-cream { background: var(--cream) !important; }
+
+.rounded-4 { border-radius: var(--radius-lg); }
+.rounded-5 { border-radius: var(--radius-xl); }
+
+.text-muted { color: var(--ink-muted) !important; }
+
+/* -------- 成就徽章（获得/未解锁） -------- */
+.achievement-badge {
+    width: 112px;
+    height: 112px;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0.75rem;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.earned-badge {
+    background: linear-gradient(135deg, var(--forest-300) 0%, var(--forest-700) 100%) !important;
+    color: #fff !important;
+    box-shadow: var(--shadow-forest);
+    border: 2px solid rgba(255,255,255,0.3);
+}
+.earned-badge:hover {
+    transform: translateY(-3px) rotate(-2deg);
+    box-shadow: var(--shadow-lg);
+}
+.earned-badge i {
+    font-size: 2rem;
+    color: #fff;
+    margin-bottom: 0.4rem;
+}
+
+.locked-badge {
+    background: var(--cream) !important;
+    border: 2px dashed var(--border-soft) !important;
+    color: var(--ink-soft) !important;
+    opacity: 0.88 !important;
+}
+.locked-badge:hover {
+    border-color: var(--forest-300);
+    background: var(--forest-100) !important;
+}
+.locked-badge i {
+    font-size: 2rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.4rem;
+}
+
+/* -------- 排行榜突出（金/银/铜渐变） -------- */
+.leader-top-1 {
+    background: linear-gradient(135deg, #fef3c7 0%, #f8d97a 100%) !important;
+    border-left: 4px solid var(--gold);
+    color: var(--gold-dark);
+}
+.leader-top-1 .badge {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%) !important;
+    color: #fff !important;
+}
+.leader-top-2 {
+    background: linear-gradient(135deg, #f1f5f9 0%, #dbe8e3 100%) !important;
+    border-left: 4px solid var(--olive);
+    color: var(--olive-dark);
+}
+.leader-top-2 .badge {
+    background: linear-gradient(135deg, var(--olive) 0%, var(--olive-dark) 100%) !important;
+    color: #fff !important;
+}
+.leader-top-3 {
+    background: linear-gradient(135deg, #fdf2e9 0%, #efd0b5 100%) !important;
+    border-left: 4px solid var(--terra);
+    color: var(--terra-dark);
+}
+.leader-top-3 .badge {
+    background: linear-gradient(135deg, var(--terra) 0%, var(--terra-dark) 100%) !important;
+    color: #fff !important;
+}
+
+/* -------- 仪表盘通知卡片 -------- */
+.notice-card {
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--forest-400);
+    background: linear-gradient(135deg, var(--forest-100) 0%, #f7faf2 100%);
+    color: var(--forest-900);
+}
+.notice-card-danger {
+    border-left-color: var(--danger-dark);
+    background: linear-gradient(135deg, #fdf2f2 0%, #f5e4e3 100%);
+    color: #6b2a28;
+}
+.notice-card-warning {
+    border-left-color: var(--gold);
+    background: linear-gradient(135deg, var(--warning-bg) 0%, #fcefc8 100%);
+    color: #7a5d1f;
+}
+.notice-card h6 {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.03em;
+}
+
+/* -------- 按钮输入框（input group） -------- */
+.input-group-text {
+    background: linear-gradient(135deg, var(--forest-100) 0%, #f3f7ed 100%);
+    border: 1.5px solid var(--border-soft);
+    color: var(--forest-700);
+    font-weight: 500;
+    border-radius: var(--radius-md);
+}
+
+/* ============================================================
+   深色主题 Dark Mode · 森林夜（Forest Night）
+   ============================================================ */
+body.theme-dark {
+    background:
+        radial-gradient(ellipse at top left, rgba(74, 141, 100, 0.18) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, rgba(201, 168, 106, 0.08) 0%, transparent 50%),
+        linear-gradient(135deg, #1a231d 0%, #243028 50%, #1a231d 100%);
+    color: #d4ded7;
+}
+
+body.theme-dark .navbar {
+    background:
+        radial-gradient(circle at 90% 50%, rgba(74, 141, 100, 0.3) 0%, transparent 40%),
+        linear-gradient(135deg, #0f1e16 0%, #1a3525 40%, #2d5a3f 75%, #3d6e52 100%) !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+body.theme-dark .card {
+    background: linear-gradient(180deg, #2a3a2f 0%, #243028 100%);
+    color: #d4ded7;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(168, 213, 186, 0.12);
+}
+body.theme-dark .card:hover {
+    border-color: rgba(135, 201, 163, 0.28);
+}
+body.theme-dark .card-header {
+    background: linear-gradient(135deg, #2a3a2f 0%, #314a38 100%);
+    color: var(--forest-200);
+    border-bottom: 1px solid rgba(135, 201, 163, 0.15);
+}
+
+body.theme-dark h1,
+body.theme-dark h2,
+body.theme-dark h3,
+body.theme-dark h4,
+body.theme-dark h5,
+body.theme-dark h6 {
+    color: var(--forest-200);
+}
+
+body.theme-dark .table { color: #cbd5cd; }
+body.theme-dark .table thead th {
+    background: linear-gradient(135deg, #2a3a2f 0%, #314a38 100%);
+    color: var(--forest-200);
+    border-bottom: 2px solid rgba(135, 201, 163, 0.25);
+}
+body.theme-dark .table tbody tr { border-bottom: 1px solid rgba(135, 201, 163, 0.1); }
+body.theme-dark .table tbody tr:hover {
+    background: linear-gradient(90deg, #2a3a2f 0%, rgba(74, 141, 100, 0.14) 50%, #2a3a2f 100%);
+}
+
+body.theme-dark .form-control,
+body.theme-dark .form-select {
+    background: #2a3a2f;
+    color: #d4ded7;
+    border-color: rgba(135, 201, 163, 0.2);
+}
+body.theme-dark .form-control:focus,
+body.theme-dark .form-select:focus {
+    background: #2a3a2f;
+    color: #e8efe5;
+    border-color: var(--forest-400);
+    box-shadow: 0 0 0 0.35rem rgba(135, 201, 163, 0.22);
+}
+
+body.theme-dark .form-label { color: var(--forest-200); }
+
+body.theme-dark .btn-primary {
+    background: linear-gradient(135deg, var(--forest-400) 0%, var(--forest-700) 100%);
+    color: #fff;
+}
+body.theme-dark .btn-outline-primary {
+    color: var(--forest-200);
+    border-color: var(--forest-400);
+    background: transparent;
+}
+body.theme-dark .btn-outline-primary:hover {
+    background: var(--forest-500);
+    color: #fff;
+}
+
+body.theme-dark .alert-success { background: #1f3a2a; color: var(--forest-200); border-color: var(--forest-400); }
+body.theme-dark .alert-info    { background: #1f3330; color: var(--forest-200); border-color: var(--forest-400); }
+body.theme-dark .alert-warning { background: #3a3320; color: #e0c064; border-color: var(--gold); }
+body.theme-dark .alert-danger  { background: #3a1f1f; color: #e8a09c; border-color: var(--danger-dark); }
+
+body.theme-dark .progress { background: #3a4a3f; }
+
+body.theme-dark .bg-light { background: #2a3a2f !important; }
+body.theme-dark .text-muted { color: #8f9994 !important; }
+
+body.theme-dark .book-card {
+    background: linear-gradient(180deg, #2a3a2f 0%, #243028 100%);
+    border: 1px solid rgba(135, 201, 163, 0.15);
+    color: #d4ded7;
+}
+body.theme-dark .book-cover {
+    background:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.15), transparent 50%),
+        linear-gradient(135deg, #2d5a3f 0%, #1a3525 100%);
+    color: var(--forest-200);
+}
+body.theme-dark .book-cover i { color: var(--forest-200); }
+
+body.theme-dark footer {
+    background: linear-gradient(135deg, #0f1e16 0%, #1a3525 100%);
+    color: #8f9994;
+    border-top: 1px solid rgba(135, 201, 163, 0.15);
+}
+
+body.theme-dark .list-group-item {
+    background: transparent;
+    color: #cbd5cd;
+    border-bottom: 1px solid rgba(135, 201, 163, 0.12);
+}
+body.theme-dark .list-group-item:hover { background: rgba(74, 141, 100, 0.12); }
+
+body.theme-dark .avatar-placeholder,
+body.theme-dark .avatar-placeholder-lg {
+    background: linear-gradient(135deg, var(--forest-700) 0%, var(--forest-400) 100%);
+    color: var(--forest-100);
+}
+
+body.theme-dark .cover-placeholder {
+    background:
+        radial-gradient(circle at 25% 25%, rgba(255,255,255,0.2), transparent 50%),
+        linear-gradient(135deg, var(--forest-700) 0%, var(--forest-400) 100%);
+    color: var(--forest-100);
+}
+body.theme-dark .mini-cover-placeholder {
+    background: linear-gradient(135deg, var(--forest-700) 0%, var(--forest-400) 100%);
+    color: var(--forest-100);
+}
+body.theme-dark .detail-cover-placeholder {
+    background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,0.2), transparent 50%),
+        linear-gradient(135deg, var(--forest-500) 0%, var(--forest-700) 50%, #0f1e16 100%);
+    color: var(--forest-100);
+}
+body.theme-dark .detail-cover-placeholder i { color: var(--forest-100); }
+
+body.theme-dark .bg-green-soft {
+    background: linear-gradient(135deg, #1a3525 0%, #2d5a3f 100%) !important;
+}
+body.theme-dark .bg-cream { background: #243028 !important; }
+
+body.theme-dark .earned-badge {
+    background: linear-gradient(135deg, var(--forest-500) 0%, var(--forest-700) 100%) !important;
+    color: #e8efe5 !important;
+    border: 2px solid rgba(168, 213, 186, 0.25);
+}
+body.theme-dark .locked-badge {
+    background: #243028 !important;
+    border: 2px dashed rgba(135, 201, 163, 0.2) !important;
+    color: #8f9994 !important;
+    opacity: 0.9 !important;
+}
+
+body.theme-dark input[type="file"] {
+    background: #2a3a2f;
+    border-color: rgba(135, 201, 163, 0.2);
+    color: #d4ded7;
+}
+
+body.theme-dark .page-title { color: var(--forest-200); }
+body.theme-dark .page-title i {
+    background: rgba(168, 213, 186, 0.12);
+    color: var(--forest-300);
+    border-color: rgba(168, 213, 186, 0.18);
+}
+
+body.theme-dark .notice-card {
+    background: #2a3a2f;
+    border-left-color: var(--forest-400);
+    color: #d4ded7;
+}
+body.theme-dark .notice-card-danger {
+    border-left-color: var(--danger-dark);
+    background: #3a1f1f;
+    color: #e8a09c;
+}
+body.theme-dark .notice-card-warning {
+    border-left-color: var(--gold);
+    background: #3a3320;
+    color: #e0c064;
+}
+
+body.theme-dark .empty-state { color: #8f9994; }
+body.theme-dark .empty-state i { color: rgba(135, 201, 163, 0.35); }
+
+body.theme-dark .input-group-text {
+    background: #2a3a2f;
+    border-color: rgba(135, 201, 163, 0.2);
+    color: var(--forest-200);
+}
+
+body.theme-dark .text-primary { color: var(--forest-200) !important; }
+
+/* -------- 背景 / 文本工具类收尾 -------- */
+.bg-light {
+    background: linear-gradient(135deg, var(--forest-100) 0%, #f7faf2 100%) !important;
+}
+.bg-white { background: #ffffff !important; }
+
+/* ============================================================
+   会员卡 / 支付宝支付模块样式
+   ============================================================ */
+
+/* ---- 会员卡卡片：渐变背景 + 金色高光 ---- */
+.membership-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.membership-card::before {
+    content: "";
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 240px;
+    height: 240px;
+    background: radial-gradient(circle, rgba(201, 168, 106, 0.35) 0%, transparent 60%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.membership-card::after {
+    content: "";
+    position: absolute;
+    bottom: -60px;
+    left: -60px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(95, 168, 124, 0.22) 0%, transparent 60%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.membership-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 48px rgba(74, 141, 100, 0.22) !important;
+}
+
+/* ---- 卡种卡片：森林绿 / 金银铜 色边框 ---- */
+.membership-tier {
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+.membership-tier::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201, 168, 106, 0.06) 0%, transparent 50%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+.membership-tier:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 36px rgba(74, 141, 100, 0.22) !important;
+}
+.membership-tier:hover::before {
+    opacity: 1;
+}
+
+/* ---- 金色边框高亮（付费/当前卡种） ---- */
+.membership-tier.gold-highlight {
+    border: 2px solid #c9a86a !important;
+    box-shadow: 0 10px 32px rgba(201, 168, 106, 0.35), 0 0 0 3px rgba(201, 168, 106, 0.18) !important;
+}
+.membership-tier.silver-highlight {
+    border: 2px solid #b8b8c9 !important;
+    box-shadow: 0 10px 32px rgba(184, 184, 201, 0.35), 0 0 0 3px rgba(184, 184, 201, 0.18) !important;
+}
+.membership-tier.bronze-highlight {
+    border: 2px solid #a8b5a8 !important;
+    box-shadow: 0 10px 32px rgba(168, 181, 168, 0.35), 0 0 0 3px rgba(168, 181, 168, 0.18) !important;
+}
+.membership-tier.green-highlight {
+    border: 2px solid #4a8d64 !important;
+    box-shadow: 0 10px 32px rgba(74, 141, 100, 0.35), 0 0 0 3px rgba(74, 141, 100, 0.18) !important;
+}
+
+/* ---- 支付按钮样式（支付宝蓝 + 金色辅助） ---- */
+.btn-pay-alipay {
+    background: linear-gradient(135deg, #1a7fbb 0%, #1565a0 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 11px !important;
+    padding: 0.85rem 1.6rem !important;
+    font-weight: 700 !important;
+    font-size: 1rem !important;
+    letter-spacing: 0.03em !important;
+    box-shadow: 0 6px 18px rgba(26, 127, 187, 0.3) !important;
+    transition: transform 0.2s ease, box-shadow 0.25s ease !important;
+}
+.btn-pay-alipay:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(26, 127, 187, 0.4) !important;
+}
+.btn-pay-gold {
+    background: linear-gradient(135deg, #c9a86a 0%, #b58a3f 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 11px !important;
+    padding: 0.75rem 1.4rem !important;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 18px rgba(201, 168, 106, 0.32) !important;
+    transition: transform 0.2s ease, box-shadow 0.25s ease !important;
+}
+.btn-pay-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(201, 168, 106, 0.42) !important;
+}
+.btn-pay-forest {
+    background: linear-gradient(135deg, #2d6b47 0%, #1a4d30 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 11px !important;
+    padding: 0.75rem 1.4rem !important;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 18px rgba(45, 107, 71, 0.32) !important;
+    transition: transform 0.2s ease, box-shadow 0.25s ease !important;
+}
+.btn-pay-forest:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(45, 107, 71, 0.42) !important;
+}
+
+/* ---- 支付信息面板 ---- */
+.pay-summary {
+    background: linear-gradient(135deg, #f9f3dd 0%, #faf7f0 100%);
+    border-radius: 20px;
+    padding: 1.5rem 1.75rem;
+    border: 1px solid #eadcb5;
+    box-shadow: var(--shadow-md);
+}
+.pay-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px dashed rgba(122, 93, 31, 0.18);
+}
+.pay-summary-row:last-child { border-bottom: none; }
+.pay-summary-amount {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #8b6a2f;
+    font-family: 'Noto Serif SC', 'PingFang SC', serif;
+    letter-spacing: 0.03em;
+}
+
+/* ---- 发光效果（会员徽章、激活状态） ---- */
+.member-glow-gold {
+    box-shadow: 0 0 0 2px rgba(201, 168, 106, 0.35), 0 6px 20px rgba(201, 168, 106, 0.35);
+}
+.member-glow-green {
+    box-shadow: 0 0 0 2px rgba(95, 168, 124, 0.35), 0 6px 20px rgba(95, 168, 124, 0.35);
+}
+
+/* ---- 表单输入聚焦色（让配置页更有质感） ---- */
+.membership-form input[type="text"]:focus,
+.membership-form input[type="number"]:focus,
+.membership-form textarea:focus,
+.membership-form input[type="color"]:focus {
+    border-color: #c9a86a !important;
+    box-shadow: 0 0 0 3px rgba(201, 168, 106, 0.18);
+    outline: none !important;
+}
+
+/* ---- 暗色主题下的会员卡卡片 ---- */
+body.theme-dark .membership-card {
+    background: linear-gradient(135deg, #2a3a2f 0%, #1f3327 100%) !important;
+    color: #d4ded7;
+    border: 1px solid rgba(201, 168, 106, 0.35) !important;
+}
+body.theme-dark .membership-tier {
+    background: #2a3a2f !important;
+    color: #d4ded7;
+    border-color: rgba(201, 168, 106, 0.35) !important;
+}
+body.theme-dark .pay-summary {
+    background: #2a3a2f !important;
+    border-color: rgba(201, 168, 106, 0.35) !important;
+}
+body.theme-dark .pay-summary-row {
+    border-color: rgba(201, 168, 106, 0.2) !important;
+}
+

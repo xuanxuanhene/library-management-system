@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}个人设置{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-person-gear text-primary"></i> 个人设置</h2>
+<div class="row">
+    <div class="col-md-9 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" class="row g-4">
+                    <div class="col-md-4 text-center">
+                        <div class="avatar-wrap mb-3">
+                            {% if g.user.avatar %}
+                                <img src="{{ url_for('static', filename=g.user.avatar) }}" class="avatar-img-lg" alt="头像">
+                            {% else %}
+                                <div class="avatar-placeholder-lg">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <h5>{{ g.user.real_name or g.user.username }}</h5>
+                        <p class="text-muted mb-3">@{{ g.user.username }}</p>
+                        <label class="form-label small fw-semibold" style="color: #2d6b47;">更换头像</label>
+                        <input type="file" name="avatar" accept="image/*" class="form-control form-control-sm mb-2">
+                        {% if g.user.avatar %}
+                            <div class="form-check text-start">
+                                <input class="form-check-input" type="checkbox" name="remove_avatar" id="removeAvatar" value="1">
+                                <label class="form-check-label small text-muted" for="removeAvatar">移除当前头像</label>
+                            </div>
+                        {% endif %}
+                        <div class="form-text text-muted small">支持 PNG / JPG / GIF，最大 8 MB</div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label class="form-label">真实姓名</label>
+                            <input type="text" name="real_name" class="form-control" value="{{ g.user.real_name or '' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">手机号</label>
+                            <input type="text" name="phone" class="form-control" value="{{ g.user.phone or '' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">邮箱</label>
+                            <input type="email" name="email" class="form-control" value="{{ g.user.email or '' }}">
+                        </div>
+                        <hr class="my-3">
+                        <h6 class="mb-2" style="color: #2d6b47; font-weight: 600;">修改密码（留空则不修改）</h6>
+                        <div class="mb-3">
+                            <label class="form-label">新密码</label>
+                            <input type="password" name="password" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">确认新密码</label>
+                            <input type="password" name="password2" class="form-control">
+                        </div>
+                        <button class="btn btn-primary px-4"><i class="bi bi-save me-1"></i> 保存修改</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 注销账号 -->
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="bi bi-x-circle-fill text-danger"></i> 注销账号</h6>
+            </div>
+            <div class="card-body">
+                <div class="small text-muted mb-3" style="line-height: 1.8;">
+                    <p class="mb-1">• 注销后，您将无法再登录该账号，所有借阅、收藏、评论、成就等数据将保留但不可访问。</p>
+                    <p class="mb-1">• 若您当前有未归还的图书，将无法申请注销。</p>
+                    <p class="mb-1">• 如需恢复账号，请联系管理员。</p>
+                </div>
+                <form method="post" action="{{ url_for('profile_deactivate') }}"
+                      onsubmit="return confirm('确认注销账号「{{ g.user.username }}」？此操作不可撤销。');">
+                    <button class="btn btn-outline-danger"><i class="bi bi-person-x-fill"></i> 申请注销账号</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

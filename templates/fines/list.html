@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}罚款管理{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-cash-coin text-primary"></i> 罚款管理</h2>
+
+<!-- 搜索框 -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-10">
+                <div class="input-group">
+                    <span class="input-group-text bg-primary text-white border-primary"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="输入用户名 / 姓名 / 手机号进行搜索">
+                </div>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button class="btn btn-primary"><i class="bi bi-funnel"></i> 筛选</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 逾期未还清单 -->
+<div class="card border-0 shadow-sm mb-4" style="border-left: 4px solid #a84848;">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0" style="color: #a84848;"><i class="bi bi-exclamation-triangle-fill"></i> 逾期未还清单</h5>
+        <span class="badge bg-danger">{{ unpaid_borrows|length }} 条</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>借阅ID</th>
+                    <th>借阅人</th>
+                    <th>图书</th>
+                    <th>借出日期</th>
+                    <th>应还日期</th>
+                    <th>逾期天数</th>
+                    <th>应缴罚款</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in unpaid_borrows %}
+            {% set odays, ofine = compute_fine(item.due_date) %}
+            <tr>
+                <td>#{{ item.id }}</td>
+                <td>
+                    <a href="{{ url_for('user_detail', user_id=item.user_id) }}" class="text-decoration-none">
+                        <i class="bi bi-person-circle"></i> {{ item.user_name or item.user_login }}
+                    </a>
+                </td>
+                <td>
+                    <a href="{{ url_for('book_detail', book_id=item.book_id) }}" class="text-decoration-none">{{ item.book_title }}</a>
+                </td>
+                <td>{{ item.borrow_date }}</td>
+                <td><strong class="text-danger">{{ item.due_date }}</strong></td>
+                <td><span class="badge bg-danger">{{ odays }} 天</span></td>
+                <td><strong class="text-danger">¥{{ '%.2f'|format(ofine) }}</strong></td>
+                <td>
+                    <form method="post" action="{{ url_for('fine_pay', borrow_id=item.id) }}" class="d-inline">
+                        <button class="btn btn-sm btn-danger"
+                                data-confirm="确认向读者 {{ item.user_name or item.user_login }} 收取 ¥{{ '%.2f'|format(ofine) }} 罚款？收取后该借阅记录将标记为已归还。"
+                                data-confirm-title="罚款收取确认"
+                                data-confirm-ok="确认收取"
+                                data-confirm-danger="1">
+                            <i class="bi bi-cash"></i> 收取罚款
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="text-center text-muted py-4"><i class="bi bi-emoji-smile"></i> 目前没有逾期未还的图书</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 有欠款读者汇总 -->
+<div class="card border-0 shadow-sm" style="border-left: 4px solid #ffc107;">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0" style="color: #ffc107;"><i class="bi bi-people-fill"></i> 有欠款读者汇总</h5>
+        <span class="badge bg-warning text-dark">{{ users|length }} 位读者</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>读者</th>
+                    <th>用户名</th>
+                    <th>手机号</th>
+                    <th>逾期册数</th>
+                    <th>待缴金额</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for d in users %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('user_detail', user_id=d.user_id) }}" class="text-decoration-none fw-semibold">
+                        <i class="bi bi-person-circle text-primary"></i> {{ d.real_name or d.username }}
+                    </a>
+                </td>
+                <td class="text-muted small">{{ d.username }}</td>
+                <td class="small">{{ d.phone or '-' }}</td>
+                <td><span class="badge bg-danger">{{ d.overdue_count }} 册</span></td>
+                <td><strong class="text-danger">¥{{ '%.2f'|format(d.pending_fine or d.returned_fine or 0) }}</strong></td>
+                <td>
+                    <a href="{{ url_for('user_detail', user_id=d.user_id) }}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-eye"></i> 查看详情
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">暂无欠款读者</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

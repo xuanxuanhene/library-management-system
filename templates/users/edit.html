@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑用户' if user else '新增用户' }}{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-9 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-person-plus text-primary"></i> {{ '编辑用户' if user else '新增用户' }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" class="row g-3">
+                    <div class="col-md-12 mb-2 d-flex align-items-center gap-3 flex-wrap" style="background: #e8efe3; padding: 1rem 1.25rem; border-radius: 12px;">
+                        <div class="avatar-wrap-sm">
+                            {% if user and user.avatar %}
+                                <img src="{{ url_for('static', filename=user.avatar) }}" class="avatar-img" alt="头像">
+                            {% else %}
+                                <div class="avatar-placeholder">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <label class="form-label mb-1 small" style="color: #2d6b47; font-weight: 600;">
+                                {% if user %}头像（可上传新头像替换）{% else %}头像（可选）{% endif %}
+                            </label>
+                            <input type="file" name="avatar" accept="image/*" class="form-control form-control-sm">
+                            {% if user and user.avatar %}
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" name="remove_avatar" id="removeAvatar" value="1">
+                                    <label class="form-check-label small text-muted" for="removeAvatar">移除当前头像</label>
+                                </div>
+                            {% endif %}
+                            <div class="form-text small text-muted">支持 PNG / JPG / GIF / WebP，最大 8 MB</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">用户名 <span class="text-danger">*</span></label>
+                        <input type="text" name="username" class="form-control" required value="{{ user.username if user else '' }}" {% if user %}readonly{% endif %}>
+                        {% if user %}<small class="text-muted">用户名创建后不可修改</small>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">{% if user %}新密码（留空则不修改）{% else %}密码{% endif %}</label>
+                        <input type="text" name="password" class="form-control" {% if not user %}required{% endif %}>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">真实姓名</label>
+                        <input type="text" name="real_name" class="form-control" value="{{ user.real_name if user else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">角色</label>
+                        <select name="role" class="form-select">
+                            <option value="admin" {% if user and user.role == 'admin' %}selected{% endif %}>管理员</option>
+                            <option value="librarian" {% if user and user.role == 'librarian' %}selected{% endif %}>图书管理员</option>
+                            <option value="reader" {% if not user or user.role == 'reader' %}selected{% endif %}>读者</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">手机号</label>
+                        <input type="text" name="phone" class="form-control" value="{{ user.phone if user else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" name="email" class="form-control" value="{{ user.email if user else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">最大可借册数</label>
+                        <input type="number" name="max_borrow" class="form-control" min="1" value="{{ user.max_borrow if user else 5 }}">
+                    </div>
+                    {% if user %}
+                    <div class="col-md-6">
+                        <label class="form-label">状态</label>
+                        <select name="status" class="form-select">
+                            <option value="active" {% if user.status == 'active' %}selected{% endif %}>正常</option>
+                            <option value="frozen" {% if user.status == 'frozen' %}selected{% endif %}>冻结</option>
+                        </select>
+                    </div>
+                    {% endif %}
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> 保存</button>
+                        <a href="{{ url_for('user_list') }}" class="btn btn-secondary">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

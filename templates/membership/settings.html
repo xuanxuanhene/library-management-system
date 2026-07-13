@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}会员管理{% endblock %}
+{% block content %}
+
+<div class="py-4" style="max-width: 1400px; margin: 0 auto;">
+
+    <div class="mb-5">
+        <div class="d-flex align-items-center mb-2">
+            <span class="me-3" style="display:inline-flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:16px; background:#e4d8a5; color:#8b6a2f;">
+                <i class="bi bi-gear-wide-connected" style="font-size:1.5rem;"></i>
+            </span>
+            <div>
+                <h2 class="mb-0" style="font-family:'Noto Serif SC','PingFang SC','STSong',serif; color:#1a4d30; font-weight:700; letter-spacing:0.03em;">
+                    会员管理
+                </h2>
+                <p class="mb-0 mt-1" style="color:#5a6b5a; font-size:0.95rem;">
+                    卡种管理 · 会员功能开关
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 统计总览 -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 p-4" style="background:linear-gradient(135deg,#eaf3ed,#dce8df); border-radius:20px;">
+                <div class="small" style="color:#5a6b5a;">会员读者数</div>
+                <div style="font-size:2rem; font-weight:700; color:#1a4d30; font-family:'Noto Serif SC',serif;">{{ stats.member_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 p-4" style="background:linear-gradient(135deg,#f9f3dd,#f3ebd3); border-radius:20px;">
+                <div class="small" style="color:#7a5d1f;">卡种数量</div>
+                <div style="font-size:2rem; font-weight:700; color:#8b6a2f; font-family:'Noto Serif SC',serif;">{{ tiers|length }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 功能开关 -->
+    <div class="card border-0 mb-4" style="background:#fff; border-radius:20px; box-shadow:var(--shadow-md);">
+        <div class="card-body p-5">
+            <h5 class="mb-3" style="color:#1a4d30; font-family:'Noto Serif SC','PingFang SC',serif; font-weight:700;">
+                <i class="bi bi-toggle-on me-2" style="color:#4a8d64;"></i>功能设置
+            </h5>
+
+            <form method="post">
+                <input type="hidden" name="action" value="save_settings">
+
+                <div class="d-flex gap-4 flex-wrap">
+                    <label class="d-flex align-items-center" style="cursor:pointer;">
+                        <input type="checkbox" name="membership_enabled" value="1" {% if settings.membership_enabled != '0' %}checked{% endif %} class="me-2">
+                        <span style="color:#1a4d30;"><i class="bi bi-toggle-on me-1"></i>启用会员功能</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn mt-4" style="background:#1a4d30; color:#fff; border-radius:11px; padding:0.6rem 1.5rem; font-weight:600; border:none;">
+                    <i class="bi bi-save2 me-1"></i>保存设置
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 卡种管理 -->
+    <div class="card border-0" style="background:#fff; border-radius:20px; box-shadow:var(--shadow-md);">
+        <div class="card-body p-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0" style="color:#1a4d30; font-family:'Noto Serif SC','PingFang SC',serif; font-weight:700;">
+                    <i class="bi bi-collection-play me-2" style="color:#4a8d64;"></i>会员套餐（卡种）管理
+                </h5>
+                <a href="{{ url_for('membership_tier_new') }}" class="btn btn-sm" style="background:#c9a86a; color:#fff; border-radius:11px; padding:0.55rem 1rem; font-weight:600; border:none;">
+                    <i class="bi bi-plus-lg me-1"></i>新增卡种
+                </a>
+            </div>
+
+            {% if not tiers %}
+            <div class="py-5 text-center" style="color:#8a9a8a;">暂无卡种</div>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" style="border-collapse:separate; border-spacing:0;">
+                    <thead>
+                        <tr style="color:#1a4d30; background:#f6f2e7;">
+                            <th style="border-top:none; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif;">名称</th>
+                            <th style="border-top:none; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif;">有效期</th>
+                            <th style="border-top:none; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif;">可借册数</th>
+                            <th style="border-top:none; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif;">折扣率</th>
+                            <th style="border-top:none; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif;">颜色</th>
+                            <th style="border-top:none; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif;">状态</th>
+                            <th style="border-top:none; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif;">排序</th>
+                            <th style="border-top:none; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in tiers %}
+                        <tr>
+                            <td style="color:#1a4d30; font-weight:600;">{{ t.name }}</td>
+                            <td style="color:#3a4a3a;">{{ t.duration_days }} 天</td>
+                            <td style="color:#3a4a3a;">{{ t.max_borrow }} 册</td>
+                            <td style="color:#3a4a3a;">{{ "%.1f"|format(t.discount_rate * 10) }} 折</td>
+                            <td>
+                                <span style="display:inline-block; width:18px; height:18px; border-radius:5px; background:{{ t.color or '#4a8d64' }}; border:1px solid #c8c8c8; vertical-align:middle;"></span>
+                                <span class="small ms-1" style="color:#5a6b5a; font-family:monospace;">{{ t.color }}</span>
+                            </td>
+                            <td>
+                                {% if t.is_active %}
+                                <span class="badge" style="background:#dff1e0; color:#1a4d30; border-radius:20px; font-size:0.72rem; font-weight:600;">启用</span>
+                                {% else %}
+                                <span class="badge" style="background:#e8e8e8; color:#7a7a7a; border-radius:20px; font-size:0.72rem; font-weight:600;">停用</span>
+                                {% endif %}
+                            </td>
+                            <td style="color:#5a6b5a;">{{ t.sort_order }}</td>
+                            <td>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <a href="{{ url_for('membership_tier_edit', tier_id=t.id) }}" class="btn btn-sm" style="background:#4a8d64; color:#fff; border-radius:10px; padding:0.35rem 0.75rem; font-size:0.78rem; border:none;">
+                                        <i class="bi bi-pencil me-1"></i>编辑
+                                    </a>
+                                    <form method="post" action="{{ url_for('membership_tier_toggle', tier_id=t.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm" style="background:#b5a06a; color:#fff; border-radius:10px; padding:0.35rem 0.75rem; font-size:0.78rem; border:none;">
+                                            <i class="bi bi-power me-1"></i>{{ '停用' if t.is_active else '启用' }}
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{{ url_for('membership_tier_delete', tier_id=t.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm" style="background:#a84848; color:#fff; border-radius:10px; padding:0.35rem 0.75rem; font-size:0.78rem; border:none;"
+                                                onclick="return confirm('删除后无法恢复，确认删除？');">
+                                            <i class="bi bi-trash me-1"></i>删除
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

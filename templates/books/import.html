@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}图书批量导入{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-cloud-upload text-primary"></i> 图书批量导入</h2>
+
+<div class="row g-3">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3"><i class="bi bi-filetype-csv text-primary"></i> 上传 CSV 文件</h5>
+                <p class="text-muted small mb-4">
+                    支持 UTF-8 编码的 CSV 文件，首行须为表头。导入时系统会自动按 ISBN 去重，对分类名称自动创建新分类。
+                </p>
+                <form method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">选择 CSV 文件</label>
+                        <input type="file" name="csv_file" accept=".csv,.txt" class="form-control" required>
+                        <div class="form-text">最大 10 MB。请务必使用 UTF-8 编码，避免乱码。</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-upload"></i> 开始导入
+                    </button>
+                    <a href="{{ url_for('book_list') }}" class="btn btn-outline-secondary">取消</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3"><i class="bi bi-info-circle text-primary"></i> 字段说明</h5>
+                <div class="small">
+                    <div class="mb-3">
+                        <strong class="d-block" style="color:#2d6b47;">必填字段</strong>
+                        <div class="text-muted">· <code>title</code> 书名</div>
+                    </div>
+                    <div class="mb-3">
+                        <strong class="d-block" style="color:#2d6b47;">可选字段</strong>
+                        <div class="text-muted" style="line-height:1.8;">
+                            · <code>isbn</code> ISBN 号<br>
+                            · <code>author</code> 作者<br>
+                            · <code>publisher</code> 出版社<br>
+                            · <code>publish_year</code> 出版年份<br>
+                            · <code>category</code> 分类名称（中文如"计算机"）<br>
+                            · <code>location</code> 馆藏位置（如"A-2-3"）<br>
+                            · <code>total_copies</code> 馆藏册数（默认 1）<br>
+                            · <code>description</code> 内容简介
+                        </div>
+                    </div>
+                    <div class="alert alert-info small mb-0" style="background:#e8efe3;border-color:#dbe8dd;color:#2d6b47;">
+                        <i class="bi bi-lightbulb me-1"></i>
+                        示例表头：<code>isbn,title,author,publisher,publish_year,category,location,total_copies,description</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

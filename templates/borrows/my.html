@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}我的借阅{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-person-lines-fill text-primary"></i> 我的借阅</h2>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white"><h5 class="mb-0"><i class="bi bi-bookmark-check text-primary"></i> 当前借阅 / 历史记录</h5></div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>图书</th><th>ISBN</th><th>借出日期</th><th>应还日期</th><th>归还日期</th><th>状态</th><th>罚款</th></tr>
+            </thead>
+            <tbody>
+            {% for b in borrows %}
+            {% set overdue_days, fine = compute_fine(b.due_date) %}
+            <tr class="{% if b.status == 'borrowed' and b.due_date < today_str %}table-danger{% endif %}">
+                <td><a href="{{ url_for('book_detail', book_id=b.book_id) }}" class="text-decoration-none">{{ b.book_title }}</a></td>
+                <td class="small">{{ b.book_isbn or '-' }}</td>
+                <td>{{ b.borrow_date }}</td>
+                <td>{{ b.due_date }}</td>
+                <td>{{ b.return_date or '-' }}</td>
+                <td>
+                    {% if b.status == 'borrowed' %}
+                        <span class="badge bg-{{ 'danger' if b.due_date < today_str else 'primary' }}">
+                            {{ '已逾期 %d 天' % overdue_days if b.due_date < today_str else '借阅中' }}
+                        </span>
+                    {% else %}
+                        <span class="badge bg-{{ 'success' if b.status == 'returned' else 'secondary' }}">{{ status_label(b.status) }}</span>
+                    {% endif %}
+                </td>
+                <td>{% if b.fine and b.fine > 0 %}¥{{ b.fine }}{% elif b.status == 'borrowed' and b.due_date < today_str %}预估 ¥{{ fine }}{% else %}-{% endif %}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">您目前没有借阅记录</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white"><h5 class="mb-0"><i class="bi bi-clock text-primary"></i> 我的预约</h5></div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr><th>图书</th><th>ISBN</th><th>预约日期</th><th>过期日期</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+            {% for r in reservations %}
+            <tr>
+                <td><a href="{{ url_for('book_detail', book_id=r.book_id) }}" class="text-decoration-none">{{ r.book_title }}</a></td>
+                <td class="small">{{ r.book_isbn or '-' }}</td>
+                <td>{{ r.reserve_date }}</td>
+                <td>{{ r.expire_date }}</td>
+                <td><span class="badge bg-{{ 'primary' if r.status == 'pending' else 'success' if r.status == 'fulfilled' else 'secondary' }}">{{ status_label(r.status) }}</span></td>
+                <td>
+                    {% if r.status == 'pending' %}
+                    <form method="post" action="{{ url_for('reserve_cancel', reserve_id=r.id) }}">
+                        <button class="btn btn-sm btn-outline-secondary"
+                                data-confirm="确认取消对《{{ r.book_title }}》的预约？"
+                                data-confirm-title="取消预约确认"
+                                data-confirm-ok="确认取消">取消预约</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">暂无预约</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

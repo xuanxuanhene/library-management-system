@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}我的成就{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-trophy text-primary"></i> 我的成就</h2>
+
+<!-- 个人统计 -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="background:linear-gradient(135deg,#5fa87c,#1a4d30);color:#fff;">
+            <div class="card-body text-center">
+                <i class="bi bi-book fs-2 mb-2"></i>
+                <div class="small opacity-75">累计借阅</div>
+                <h3 class="mb-0">{{ stats.total_borrowed }} 本</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="background:linear-gradient(135deg,#4a8d64,#1a4d30);color:#fff;">
+            <div class="card-body text-center">
+                <i class="bi bi-chat-dots fs-2 mb-2"></i>
+                <div class="small opacity-75">发表评论</div>
+                <h3 class="mb-0">{{ stats.total_comments }} 条</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="background:linear-gradient(135deg,#c9a86a,#9a7d3f);color:#fff;">
+            <div class="card-body text-center">
+                <i class="bi bi-star-fill fs-2 mb-2"></i>
+                <div class="small opacity-75">评分次数</div>
+                <h3 class="mb-0">{{ stats.total_ratings }} 次</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="background:linear-gradient(135deg,#c98b6f,#a84848);color:#fff;">
+            <div class="card-body text-center">
+                <i class="bi bi-heart-fill fs-2 mb-2"></i>
+                <div class="small opacity-75">收藏图书</div>
+                <h3 class="mb-0">{{ stats.total_favorites }} 本</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 成就徽章 -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-award text-primary"></i> 我的徽章</h5>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            {% set badge_defs = {'first_borrow': {'name': '初出茅庐', 'desc': '完成第一次借阅', 'icon': '📘'},
+                                'borrow_5': {'name': '勤学好读', 'desc': '累计借阅 5 本图书', 'icon': '📚'},
+                                'borrow_10': {'name': '书香门第', 'desc': '累计借阅 10 本图书', 'icon': '🏛️'},
+                                'borrow_25': {'name': '博览群书', 'desc': '累计借阅 25 本图书', 'icon': '🎓'},
+                                'borrow_50': {'name': '图书馆常客', 'desc': '累计借阅 50 本图书', 'icon': '👑'},
+                                'first_comment': {'name': '乐于分享', 'desc': '发表第一条评论', 'icon': '💬'},
+                                'first_rating': {'name': '鉴赏家', 'desc': '完成第一次评分', 'icon': '⭐'},
+                                'first_favorite': {'name': '收藏家', 'desc': '收藏第一本图书', 'icon': '❤️'}
+                                } %}
+            {% for key, def_data in badge_defs.items() %}
+            <div class="col-6 col-md-3">
+                <div class="d-flex flex-column align-items-center p-3 rounded-3 {% if key in earned_types %}earned-badge{% else %}locked-badge{% endif %}"
+                     style="{% if key in earned_types %}background:linear-gradient(135deg,#5fa87c,#1a4d30);color:#fff;border:2px solid #4a8d64;{% else %}background:#faf7f0;border:2px dashed #a8b2a2;opacity:0.75;{% endif %}">
+                    <div style="font-size:2.5rem;margin-bottom:0.5rem;{% if key in earned_types %}filter:drop-shadow(0 2px 4px rgba(0,0,0,0.25));{% endif %}">{{ def_data.icon }}</div>
+                    <div class="fw-bold small" style="{% if key in earned_types %}color:#fff;{% else %}color:#5a6b5a;{% endif %}">{{ def_data.name }}</div>
+                    <div class="tiny text-muted text-center small" style="font-size:0.75rem;{% if key in earned_types %}color:rgba(255,255,255,0.85)!important;{% endif %}">{{ def_data.desc }}</div>
+                    {% if key in earned_types %}
+                        <div class="badge mt-2" style="font-size:0.7rem;background:rgba(255,255,255,0.2);color:#fff;"><i class="bi bi-check2"></i> 已获得</div>
+                    {% else %}
+                        <div class="badge bg-secondary mt-2" style="font-size:0.7rem;background:#a8b2a2!important;color:#fff!important;"><i class="bi bi-lock"></i> 未解锁</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- 借阅排行榜 -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-people-fill text-primary"></i> 借阅排行榜</h5>
+        <span class="small text-muted">Top 20</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:70px;">排名</th>
+                    <th>读者</th>
+                    <th>借阅次数</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for user_data in leaderboard %}
+            <tr {% if my_rank and my_rank == loop.index %}style="background:#e8efe3;"{% endif %}>
+                <td>
+                    {% if loop.index == 1 %}<span class="badge rounded-pill" style="background:linear-gradient(135deg,#c9a86a,#9a7d3f);color:#fff;padding:0.35em 0.75em;font-size:0.85rem;">&#129351; #1</span>
+                    {% elif loop.index == 2 %}<span class="badge rounded-pill" style="background:linear-gradient(135deg,#a8b2a2,#5a6b5a);color:#fff;padding:0.35em 0.75em;font-size:0.85rem;">&#129352; #2</span>
+                    {% elif loop.index == 3 %}<span class="badge rounded-pill" style="background:linear-gradient(135deg,#c98b6f,#8b3a34);color:#fff;padding:0.35em 0.75em;font-size:0.85rem;">&#129353; #3</span>
+                    {% else %}<span class="badge bg-secondary" style="background:#a8b2a2!important;">{{ loop.index }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user_data.avatar %}
+                        <img src="{{ url_for('static', filename=user_data.avatar) }}" class="avatar-img me-2" style="width:36px;height:36px;border-radius:50%;">
+                    {% else %}
+                        <span class="me-2 d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10" style="width:36px;height:36px;border-radius:50%;color:#4a8d64;"><i class="bi bi-person-fill"></i></span>
+                    {% endif %}
+                    <strong>{{ user_data.real_name or user_data.username }}</strong>
+                    <span class="text-muted small">@{{ user_data.username }}</span>
+                    {% if my_rank and my_rank == loop.index %}<span class="badge bg-primary ms-2 small" style="background:#4a8d64!important;color:#fff!important;">我</span>{% endif %}
+                </td>
+                <td><span class="fw-bold" style="color:#1a4d30;">{{ user_data.borrow_count }} 本</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-4">暂无排行数据</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

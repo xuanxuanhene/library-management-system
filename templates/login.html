@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="智慧图书馆管理系统">
+    <title>登录 - 智慧图书馆管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f5f7f2 0%, #e8efe3 50%, #dbe8dd 100%);
+            min-height: 100vh;
+            color: #2a3f33;
+        }
+
+        /* 动态粒子背景 - canvas 层 */
+        .particle-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* 渐变光晕装饰 */
+        .glow-top-right {
+            position: fixed;
+            top: -200px; right: -200px;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(168, 213, 186, 0.5) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+            animation: float1 20s ease-in-out infinite;
+        }
+        .glow-bottom-left {
+            position: fixed;
+            bottom: -300px; left: -200px;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(201, 168, 106, 0.35) 0%, transparent 70%);
+            z-index: 0;
+            pointer-events: none;
+            animation: float2 25s ease-in-out infinite;
+        }
+        @keyframes float1 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-100px, 100px); } }
+        @keyframes float2 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(80px, -60px); } }
+
+        /* 主内容区 */
+        .page-wrap {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+        .content-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            max-width: 1100px;
+            width: 100%;
+            gap: 3rem;
+            align-items: center;
+        }
+        @media (max-width: 900px) {
+            .content-row { grid-template-columns: 1fr; gap: 2rem; }
+        }
+
+        /* 左侧品牌区 */
+        .brand-side { padding: 1rem; }
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.55rem 1.1rem;
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 100px;
+            border: 1px solid rgba(74, 141, 100, 0.2);
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+            color: #2d6b47;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            animation: fadeInDown 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+        }
+        .brand-title {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1.15;
+            color: #1a4d30;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.01em;
+            animation: fadeInUp 1.2s 0.2s both;
+        }
+        .brand-sub {
+            font-size: 1.15rem;
+            color: #5a6b5a;
+            line-height: 1.7;
+            margin-bottom: 2.5rem;
+            animation: fadeInUp 1.2s 0.3s both;
+        }
+        .brand-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            animation: fadeInUp 1.2s 0.4s both;
+        }
+        .brand-feature {
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
+            padding: 1rem 1.1rem;
+            border-radius: 16px;
+            border: 1px solid rgba(74, 141, 100, 0.15);
+            transition: transform 0.3s;
+        }
+        .brand-feature:hover { transform: translateY(-3px); }
+        .feature-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .feature-title {
+            font-weight: 600;
+            color: #1a4d30;
+            margin-bottom: 0.25rem;
+        }
+        .feature-desc {
+            font-size: 0.85rem;
+            color: #5a6b5a;
+            line-height: 1.5;
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 登录卡片 */
+        .login-card {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 2.5rem;
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(26, 77, 48, 0.15), 0 1px 0 rgba(255,255,255,0.6) inset;
+            border: 1px solid rgba(74, 141, 100, 0.15);
+            position: relative;
+            animation: fadeInUp 1.2s 0.3s both;
+        }
+        .login-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #2d6b47, #5fa87c, #87c9a3);
+            border-radius: 28px 28px 0 0;
+        }
+        .login-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1a4d30;
+            margin-bottom: 0.5rem;
+        }
+        .login-subtitle {
+            color: #5a6b5a;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group { margin-bottom: 1.25rem; }
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: #2a3f33;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .form-input-wrap {
+            position: relative;
+        }
+        .form-input-wrap .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #87c9a3;
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+        .form-input {
+            width: 100%;
+            padding: 0.85rem 1rem 0.85rem 2.75rem;
+            border: 2px solid rgba(74, 141, 100, 0.2);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            background: #faf7f0;
+            color: #2a3f33;
+            transition: all 0.3s;
+            outline: none;
+        }
+        .form-input:focus {
+            border-color: #4a8d64;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(74, 141, 100, 0.1);
+        }
+        .form-input::placeholder { color: #a8b5a8; }
+        .toggle-password {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #87c9a3;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 0.25rem;
+        }
+        .toggle-password:hover { color: #4a8d64; }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1rem 0 1.5rem;
+            font-size: 0.9rem;
+        }
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: #5a6b5a;
+            cursor: pointer;
+        }
+        .remember-me input[type="checkbox"] {
+            width: 16px; height: 16px;
+            accent-color: #4a8d64;
+        }
+        .forgot-link {
+            color: #4a8d64;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .forgot-link:hover { color: #2d6b47; text-decoration: underline; }
+
+        .btn-login {
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, #2d6b47 0%, #4a8d64 100%);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(45, 107, 71, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-login::before {
+            content: "";
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transition: left 0.6s;
+        }
+        .btn-login:hover::before { left: 100%; }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(45, 107, 71, 0.4);
+        }
+        .btn-login:active { transform: translateY(0); }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #5a6b5a;
+            font-size: 0.9rem;
+        }
+        .login-footer a {
+            color: #4a8d64;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .login-footer a:hover { text-decoration: underline; }
+
+        /* 提示消息 */
+        .alert-custom {
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            border: none;
+        }
+        .alert-danger-custom {
+            background: rgba(239, 68, 68, 0.08);
+            color: #dc2626;
+            border-left: 4px solid #dc2626;
+        }
+        .alert-success-custom {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border-left: 4px solid #10b981;
+        }
+        .alert-info-custom {
+            background: rgba(74, 141, 100, 0.08);
+            color: #2d6b47;
+            border-left: 4px solid #4a8d64;
+        }
+
+        /* Logo 圆形图标 */
+        .logo-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #2d6b47, #4a8d64);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 20px rgba(45, 107, 71, 0.25);
+            position: relative;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <canvas class="particle-bg" id="particleCanvas"></canvas>
+    <div class="glow-top-right"></div>
+    <div class="glow-bottom-left"></div>
+
+    <div class="page-wrap">
+        <div class="content-row">
+            <!-- 左侧品牌展示 -->
+            <div class="brand-side">
+                <div class="brand-mark">
+                    <i class="bi bi-mortarboard-fill"></i>
+                    <span>SMART LIBRARY</span>
+                </div>
+                <h1 class="brand-title">在书页之间<br>遇见自己</h1>
+                <p class="brand-sub">一个现代化的智慧图书馆管理平台，<br>让每一次借阅，都更简单而美好。</p>
+
+                <div class="brand-features">
+                    <div class="brand-feature">
+                        <div class="feature-icon">📚</div>
+                        <div class="feature-title">智能检索</div>
+                        <div class="feature-desc">海量图书一键查找</div>
+                    </div>
+                    <div class="brand-feature">
+                        <div class="feature-icon">🔔</div>
+                        <div class="feature-title">到期提醒</div>
+                        <div class="feature-desc">智能通知不遗漏</div>
+                    </div>
+                    <div class="brand-feature">
+                        <div class="feature-icon">🏆</div>
+                        <div class="feature-title">阅读成就</div>
+                        <div class="feature-desc">记录你的阅读旅程</div>
+                    </div>
+                    <div class="brand-feature">
+                        <div class="feature-icon">💚</div>
+                        <div class="feature-title">心愿书单</div>
+                        <div class="feature-desc">分享你的阅读偏好</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧登录表单 -->
+            <div>
+                <div class="login-card">
+                    <h2 class="login-title">欢迎回来 👋</h2>
+                    <p class="login-subtitle">请登录您的账户以继续</p>
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                {% if category == 'error' or category == 'danger' %}
+                                    <div class="alert-custom alert-danger-custom"><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ message }}</div>
+                                {% elif category == 'success' %}
+                                    <div class="alert-custom alert-success-custom"><i class="bi bi-check-circle-fill me-2"></i>{{ message }}</div>
+                                {% else %}
+                                    <div class="alert-custom alert-info-custom"><i class="bi bi-info-circle-fill me-2"></i>{{ message }}</div>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <div class="form-group">
+                            <label class="form-label">账号 <small class="fw-light" style="color:#89958a;">（手机号 / 邮箱 / 用户名 任一）</small></label>
+                            <div class="form-input-wrap">
+                                <i class="bi bi-person-fill input-icon"></i>
+                                <input type="text" class="form-input" name="username" placeholder="手机号、邮箱或用户名" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">密码</label>
+                            <div class="form-input-wrap">
+                                <i class="bi bi-lock-fill input-icon"></i>
+                                <input type="password" class="form-input" id="passwordInput" name="password" placeholder="请输入密码" required>
+                                <button type="button" class="toggle-password" onclick="togglePassword()" aria-label="显示/隐藏密码">
+                                    <i class="bi bi-eye-fill" id="passwordIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <label class="remember-me">
+                                <input type="checkbox" name="remember">
+                                <span>记住我</span>
+                            </label>
+                            <a href="{{ url_for('forgot_password') }}" class="forgot-link">忘记密码？</a>
+                        </div>
+
+                        <button type="submit" class="btn-login">
+                            登 录 <i class="bi bi-arrow-right-short"></i>
+                        </button>
+                    </form>
+
+                    <div class="login-footer">
+                        还没有账号？<a href="{{ url_for('register') }}">立即注册</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('passwordInput');
+            const icon = document.getElementById('passwordIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash-fill';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye-fill';
+            }
+        }
+
+        /* ============ 动态粒子背景（Perlin-like 噪声流场） ============ */
+        (function() {
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+            let time = 0;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            // 简单的 2D 噪声函数
+            function noise(x, y) {
+                return (
+                    Math.sin(x * 0.7 + y * 0.3) * 0.5 +
+                    Math.sin(x * 0.4 - y * 0.5) * 0.3 +
+                    Math.sin(x * 0.2 + y * 0.6) * 0.2
+                );
+            }
+
+            // 初始化粒子
+            const particleCount = 85;
+            const symbols = ['🍃', '🌿', '📖', '📚', '📕', '📗', '🌱', '✿'];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: 0, vy: 0,
+                    size: Math.random() * 0.6 + 0.4,
+                    life: Math.random() * 100,
+                    symbol: symbols[Math.floor(Math.random() * symbols.length)],
+                    opacity: Math.random() * 0.6 + 0.2
+                });
+            }
+
+            // 鼠标交互
+            let mouseX = width / 2, mouseY = height / 2;
+            window.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            function draw() {
+                time += 0.008;
+
+                // 半透明覆盖，产生拖尾效果
+                ctx.fillStyle = 'rgba(245, 247, 242, 0.08)';
+                ctx.fillRect(0, 0, width, height);
+
+                for (let p of particles) {
+                    // 基于噪声计算角度
+                    const angle = noise(p.x * 0.003, p.y * 0.003 + time) * Math.PI * 2;
+                    const speed = 0.4 + p.size;
+                    p.vx = Math.cos(angle) * speed;
+                    p.vy = Math.sin(angle) * speed;
+
+                    // 鼠标推开效果
+                    const dx = p.x - mouseX, dy = p.y - mouseY;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        const force = (120 - dist) / 120;
+                        p.vx += (dx / dist) * force * 0.8;
+                        p.vy += (dy / dist) * force * 0.8;
+                    }
+
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    // 环绕边界
+                    if (p.x < -20) p.x = width + 20;
+                    if (p.x > width + 20) p.x = -20;
+                    if (p.y < -20) p.y = height + 20;
+                    if (p.y > height + 20) p.y = -20;
+
+                    // 绘制文字符号
+                    ctx.save();
+                    ctx.globalAlpha = p.opacity;
+                    ctx.font = (14 * p.size) + 'px serif';
+                    ctx.fillStyle = '#4a8d64';
+                    ctx.fillText(p.symbol, p.x, p.y);
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+    </script>
+</body>
+</html>

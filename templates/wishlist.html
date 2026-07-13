@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}图书心愿单{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-heart text-primary"></i> 图书心愿单</h2>
+
+<div class="row g-3">
+    <!-- 提交心愿单（读者视角） -->
+    {% if g.user.role == 'reader' %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body" style="background:linear-gradient(135deg,#e8efe3,#ffffff);border-radius:12px;">
+                <h5 class="mb-3"><i class="bi bi-plus-circle text-primary"></i> 提交新的心愿</h5>
+                <form method="post" class="row g-2">
+                    <div class="col-md-5">
+                        <input type="text" name="title" class="form-control" placeholder="书名 *" required>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" name="author" class="form-control" placeholder="作者">
+                    </div>
+                    <div class="col-md-2">
+                        <input type="text" name="isbn" class="form-control" placeholder="ISBN">
+                    </div>
+                    <div class="col-md-5">
+                        <input type="text" name="reason" class="form-control" placeholder="推荐理由（可选）">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-send"></i> 提交</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 心愿单列表 -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-list-ul text-primary"></i> 全部心愿</h5>
+                <span class="badge bg-primary">{{ items|length }} 条</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>书名</th>
+                            <th>作者/ISBN</th>
+                            <th>申请人</th>
+                            <th>理由</th>
+                            <th>状态</th>
+                            <th>提交时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>
+                            <strong style="color:#2d6b47;">{{ item.title }}</strong>
+                            {% if item.note %}<div class="small text-muted">{{ item.note }}</div>{% endif %}
+                        </td>
+                        <td class="small">
+                            <div>{{ item.author or '-' }}</div>
+                            <div class="text-muted">{{ item.isbn or '-' }}</div>
+                        </td>
+                        <td class="small">
+                            <i class="bi bi-person-circle text-primary me-1"></i>
+                            {{ item.real_name or item.user_name }}
+                        </td>
+                        <td class="small text-muted" style="max-width:250px;">{{ item.reason or '-' }}</td>
+                        <td>
+                            {% if item.status == 'approved' %}
+                                <span class="badge bg-success">已采纳</span>
+                            {% elif item.status == 'rejected' %}
+                                <span class="badge bg-secondary">未采纳</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">待审核</span>
+                            {% endif %}
+                        </td>
+                        <td class="small text-muted">{{ item.created_at }}</td>
+                        <td>
+                            {% if g.user.role in ('admin', 'librarian') %}
+                            <div class="d-flex gap-1">
+                                <form method="post" action="{{ url_for('wishlist_status', wid=item.id) }}" class="d-inline">
+                                    <input type="hidden" name="status" value="approved">
+                                    <button type="submit" class="btn btn-sm btn-success"
+                                            data-confirm="确认采纳心愿「{{ item.title }}」？"
+                                            data-confirm-title="采纳确认"
+                                            data-confirm-ok="确认采纳">采纳</button>
+                                </form>
+                                <form method="post" action="{{ url_for('wishlist_status', wid=item.id) }}" class="d-inline">
+                                    <input type="hidden" name="status" value="rejected">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                            data-confirm="确认拒绝心愿「{{ item.title }}」？"
+                                            data-confirm-title="拒绝确认"
+                                            data-confirm-ok="确认拒绝">拒绝</button>
+                                </form>
+                            </div>
+                            {% elif g.user.role == 'reader' and item.user_id == g.user.id %}
+                            <form method="post" action="{{ url_for('wishlist_delete', wid=item.id) }}" class="d-inline" onsubmit="return confirm('确认删除？');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4"><i class="bi bi-inbox"></i> 暂无心愿</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

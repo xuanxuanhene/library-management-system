@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}会员中心{% endblock %}
+{% block content %}
+
+<div class="py-4" style="max-width: 1400px; margin: 0 auto;">
+
+    <!-- 标题 -->
+    <div class="mb-5">
+        <div class="d-flex align-items-center mb-2">
+            <span class="me-3" style="display:inline-flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:16px; background:#f3ebd3; color:#8b6a2f; box-shadow: 0 4px 14px rgba(201,168,106,0.22);">
+                <i class="bi bi-gem" style="font-size:1.5rem;"></i>
+            </span>
+            <div>
+                <h2 class="mb-0" style="font-family:'Noto Serif SC','PingFang SC','STSong',serif; color:#1a4d30; font-weight:700; letter-spacing:0.03em;">
+                    会员中心
+                </h2>
+                <p class="mb-0 mt-1" style="color:#5a6b5a; font-size:0.95rem;">
+                    开通会员，解锁更宽裕的借阅权益与专属服务
+                </p>
+            </div>
+        </div>
+    </div>
+
+    {% if not enabled %}
+    <div class="card mb-5 border-0" style="background:#faf3e0; border-radius:20px; box-shadow: var(--shadow-md);">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-exclamation-triangle-fill mb-2" style="color:#c9a86a; font-size:1.8rem;"></i>
+            <h5 style="color:#7a5d1f;">会员功能尚未启用</h5>
+            <p class="mb-0" style="color:#8a7c5a;">请联系管理员开启会员服务</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+
+        <!-- 左：当前会员状态 -->
+        <div class="col-lg-4">
+            <div class="card membership-card border-0" style="
+                    {% if my_tier and active %}
+                        background: linear-gradient(135deg, #f9f3dd 0%, #f3ebd3 45%, #ead7a3 100%);
+                        border: 1px solid #d5bc7d;
+                    {% else %}
+                        background: linear-gradient(135deg, #eaf3ed 0%, #dce8df 100%);
+                        border: 1px solid #a8d5ba;
+                    {% endif %}
+                    border-radius: 24px; box-shadow: var(--shadow-lg);">
+                <div class="card-body p-5">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <div style="font-size:0.82rem; letter-spacing:0.15em; color:#7a5d1f; opacity:0.75;">
+                                LIBRARY MEMBER
+                            </div>
+                            <h3 class="mb-0" style="font-family:'Noto Serif SC','PingFang SC',serif; color:#1a4d30; font-weight:700;">
+                                {% if my_tier and active %}{{ my_tier.name }}{% else %}普通读者{% endif %}
+                            </h3>
+                        </div>
+                        <span class="badge mb-3" style="
+                                {% if my_tier and active %}
+                                    background:#c9a86a; color:#3a2a0f;
+                                {% else %}
+                                    background:#4a8d64; color:#fff;
+                                {% endif %}
+                                border-radius:20px; padding:0.45rem 0.85rem; font-weight:600; font-size:0.75rem;">
+                            {% if my_tier and active %}已激活{% else %}未开通{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="my-4" style="height:1px; background:rgba(26,77,48,0.15);"></div>
+
+                    <div class="mb-3">
+                        <div style="color:#5a6b5a; font-size:0.85rem; letter-spacing:0.05em;">当前可借册数</div>
+                        <div style="font-size:2.2rem; font-weight:700; color:#1a4d30; font-family:'Noto Serif SC',serif;">
+                            {% if my_tier and active %}{{ my_tier.max_borrow }}{% else %}5{% endif %} <span style="font-size:0.95rem; font-weight:500; color:#5a6b5a;">册</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div style="color:#5a6b5a; font-size:0.85rem; letter-spacing:0.05em;">罚款折扣</div>
+                        <div style="font-size:1.4rem; font-weight:700; color:#2d6b47;">
+                            {% if my_tier and active %}{{ "%.1f"|format(my_tier.discount_rate * 10) }} 折{% else %}无折扣{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div style="color:#5a6b5a; font-size:0.85rem; letter-spacing:0.05em;">会员到期时间</div>
+                        <div style="font-size:1.05rem; color:#1a4d30; font-weight:600;">
+                            {% if my_tier and active %}
+                                {{ g.user.member_expire_at[:10] if g.user.member_expire_at else '-' }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 权益说明 -->
+            <div class="card mt-4 border-0" style="background:#fff; border-radius:20px; box-shadow:var(--shadow-md);">
+                <div class="card-body p-4">
+                    <h6 class="mb-3" style="color:#1a4d30; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif;">
+                        <i class="bi bi-stars me-2" style="color:#c9a86a;"></i>会员专属权益
+                    </h6>
+                    <ul class="list-unstyled mb-0" style="font-size:0.92rem; color:#3a4a3a;">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color:#4a8d64;"></i>更高借阅上限</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color:#4a8d64;"></i>逾期罚款折扣</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color:#4a8d64;"></i>优先预约热门图书</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color:#4a8d64;"></i>专属会员活动</li>
+                        <li><i class="bi bi-check-circle-fill me-2" style="color:#4a8d64;"></i>会员卡可叠加续费</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右：可选卡种 -->
+        <div class="col-lg-8">
+            <h5 class="mb-3" style="color:#1a4d30; font-weight:700; font-family:'Noto Serif SC','PingFang SC',serif;">
+                <i class="bi bi-collection me-2" style="color:#4a8d64;"></i>可选会员套餐
+            </h5>
+            {% if not tiers %}
+            <div class="card border-0" style="border-radius:20px; background:#faf7f0; padding:3rem 2rem; text-align:center;">
+                <p class="mb-0" style="color:#5a6b5a;">暂无可选会员套餐</p>
+            </div>
+            {% else %}
+            <div class="row g-3">
+                {% for t in tiers %}
+                <div class="col-md-6">
+                    <div class="card membership-tier border-0 h-100" data-tier-color="{{ t.color or '#4a8d64' }}"
+                         style="background: #fff; border-radius: 20px; box-shadow: var(--shadow-md);
+                                border: 2px solid {{ t.color or '#4a8d64' }};
+                                {% if my_tier and active and my_tier.id == t.id %}
+                                    box-shadow: 0 8px 28px rgba(201,168,106,0.35), 0 0 0 3px rgba(201,168,106,0.18);
+                                {% endif %}">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <div style="font-size:0.78rem; color:#5a6b5a; letter-spacing:0.15em;">TIER · {{ loop.index }}</div>
+                                    <h5 class="mb-0" style="color:#1a4d30; font-family:'Noto Serif SC','PingFang SC',serif; font-weight:700;">{{ t.name }}</h5>
+                                </div>
+                                <span class="badge" style="background:{{ t.color or '#4a8d64' }}; color:#fff; border-radius:20px; padding:0.35rem 0.75rem; font-size:0.72rem; font-weight:600;">
+                                    {{ t.duration_days }} 天
+                                </span>
+                            </div>
+
+                            <div class="my-3 d-flex align-items-baseline">
+                                <span style="font-size:2.2rem; color:#1a4d30; font-weight:700; font-family:'Noto Serif SC',serif;">¥{{ "%.2f"|format(t.price) }}</span>
+                                <span class="ms-2" style="color:#5a6b5a; font-size:0.85rem;">
+                                    ≈ ¥{{ "%.2f"|format(t.price / (t.duration_days/30)) if t.duration_days else t.price }} / 月
+                                </span>
+                            </div>
+
+                            <div class="mb-3 small" style="color:#3a4a3a;">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span><i class="bi bi-book me-1" style="color:{{ t.color or '#4a8d64' }};"></i>最大可借</span>
+                                    <span style="font-weight:600;">{{ t.max_borrow }} 册</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span><i class="bi bi-percent me-1" style="color:{{ t.color or '#4a8d64' }};"></i>罚款折扣</span>
+                                    <span style="font-weight:600;">{{ "%.1f"|format(t.discount_rate * 10) }} 折</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span><i class="bi bi-calendar3 me-1" style="color:{{ t.color or '#4a8d64' }};"></i>有效期</span>
+                                    <span style="font-weight:600;">{{ t.duration_days }} 天</span>
+                                </div>
+                            </div>
+
+                            {% if t.description %}
+                            <p class="mb-3" style="font-size:0.88rem; color:#5a6b5a; line-height:1.6;">{{ t.description }}</p>
+                            {% endif %}
+
+                            <form method="post" action="{{ url_for('membership_buy', tier_id=t.id) }}">
+                                <button type="submit" class="btn w-100" style="
+                                        background: linear-gradient(135deg, {{ t.color or '#4a8d64' }} 0%, #2d6b47 100%);
+                                        color:#fff; border-radius:11px; padding:0.6rem 1rem; font-weight:600; border:none;">
+                                    {% if my_tier and active and my_tier.id == t.id %}<i class="bi bi-arrow-repeat me-1"></i>立即续费{% else %}<i class="bi bi-check-circle me-1"></i>立即开通{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

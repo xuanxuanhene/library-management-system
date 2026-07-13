@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑图书' if book else '添加图书' }}{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-9 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-pencil-square text-primary"></i> {{ '编辑图书信息' if book else '添加新图书' }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" class="row g-3">
+                    <div class="col-md-12 d-flex align-items-start gap-4 flex-wrap" style="background: #e8efe3; padding: 1.25rem; border-radius: 12px;">
+                        <div class="cover-preview">
+                            {% if book and book.cover %}
+                                <img src="{{ url_for('static', filename=book.cover) }}" class="cover-img" alt="封面">
+                            {% else %}
+                                <div class="cover-placeholder">
+                                    <i class="bi bi-book"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1" style="min-width: 240px;">
+                            <label class="form-label mb-1 small" style="color: #2d6b47; font-weight: 600;">
+                                {% if book %}图书封面（上传新封面将替换现有）{% else %}图书封面（可选）{% endif %}
+                            </label>
+                            <input type="file" name="cover" accept="image/*" class="form-control form-control-sm mb-2">
+                            {% if book and book.cover %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="remove_cover" id="removeCover" value="1">
+                                    <label class="form-check-label small text-muted" for="removeCover">移除当前封面</label>
+                                </div>
+                            {% endif %}
+                            <div class="form-text small text-muted">支持 PNG / JPG / GIF / WebP，最大 8 MB</div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">书名 <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control" required value="{{ book.title if book else '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ISBN</label>
+                        <input type="text" name="isbn" class="form-control" value="{{ book.isbn if book else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">作者</label>
+                        <input type="text" name="author" class="form-control" value="{{ book.author if book else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">出版社</label>
+                        <input type="text" name="publisher" class="form-control" value="{{ book.publisher if book else '' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">出版年份</label>
+                        <input type="number" name="publish_year" class="form-control" value="{{ book.publish_year if book else '' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">馆藏册数</label>
+                        <input type="number" name="total_copies" class="form-control" min="1" value="{{ book.total_copies if book else 1 }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">馆藏位置</label>
+                        <input type="text" name="location" class="form-control" placeholder="如 A-2-3" value="{{ book.location if book else '' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">分类</label>
+                        <select name="category_id" class="form-select">
+                            <option value="">-- 选择分类 --</option>
+                            {% for c in categories %}
+                            <option value="{{ c.id }}" {% if book and book.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">内容简介</label>
+                        <textarea name="description" rows="4" class="form-control">{{ book.description if book else '' }}</textarea>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> 保存</button>
+                        <a href="{{ url_for('book_list') }}" class="btn btn-secondary">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}确认开通{% endblock %}
+{% block content %}
+
+<div class="py-4" style="max-width: 760px; margin: 0 auto;">
+
+    <div class="mb-4">
+        <a href="{{ url_for('membership_home') }}" class="text-decoration-none small" style="color:#4a8d64;">
+            <i class="bi bi-arrow-left me-1"></i>返回会员中心
+        </a>
+    </div>
+
+    <div class="card border-0" style="background: linear-gradient(135deg, #f9f3dd 0%, #ffffff 100%); border-radius:24px; box-shadow: var(--shadow-lg); border:1px solid #e4d8a5;">
+        <div class="card-body p-5">
+
+            <div class="text-center mb-4">
+                <span style="display:inline-flex; align-items:center; justify-content:center; width:64px; height:64px; border-radius:18px; background:#c9a86a; color:#fff;">
+                    <i class="bi bi-gem" style="font-size:1.8rem;"></i>
+                </span>
+                <h3 class="mt-3 mb-1" style="font-family:'Noto Serif SC','PingFang SC',serif; color:#1a4d30; font-weight:700;">
+                    确认开通 {{ tier.name }}
+                </h3>
+                <p class="mb-0" style="color:#5a6b5a; font-size:0.92rem;">智慧图书馆 · 会员服务</p>
+            </div>
+
+            <div class="my-4" style="height:1px; background:rgba(26,77,48,0.12);"></div>
+
+            <div class="row mb-3">
+                <div class="col-6 text-muted" style="color:#5a6b5a;">套餐名称</div>
+                <div class="col-6 text-end" style="color:#1a4d30; font-weight:600;">{{ tier.name }}</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-6 text-muted" style="color:#5a6b5a;">有效期</div>
+                <div class="col-6 text-end" style="color:#1a4d30; font-weight:600;">{{ tier.duration_days }} 天</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-6 text-muted" style="color:#5a6b5a;">最大可借册数</div>
+                <div class="col-6 text-end" style="color:#1a4d30; font-weight:600;">{{ tier.max_borrow }} 册</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-6 text-muted" style="color:#5a6b5a;">罚款折扣</div>
+                <div class="col-6 text-end" style="color:#1a4d30; font-weight:600;">{{ "%.1f"|format(tier.discount_rate * 10) }} 折</div>
+            </div>
+
+            {% if tier.description %}
+            <div class="mt-3 mb-3">
+                <div class="text-muted mb-2" style="color:#5a6b5a;">套餐说明</div>
+                <p style="color:#3a4a3a; font-size:0.92rem; line-height:1.7;">{{ tier.description }}</p>
+            </div>
+            {% endif %}
+
+            <div class="my-4" style="height:1px; background:rgba(26,77,48,0.12);"></div>
+
+            <div class="mb-4 p-3" style="background:#e8efe3; border-radius:14px; border:1px solid #dbe8dd;">
+                <div class="d-flex align-items-center">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:10px; background:#4a8d64; color:#fff; font-size:1.1rem;">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </span>
+                    <div class="ms-3">
+                        <div style="color:#1a4d30; font-weight:600;">免费开通</div>
+                        <div class="small" style="color:#7a7860;">点击按钮即可立即开通会员</div>
+                    </div>
+                </div>
+            </div>
+
+            <form method="post" action="{{ url_for('membership_buy', tier_id=tier.id) }}">
+                <button type="submit" class="btn w-100" style="background:linear-gradient(135deg, #2d6b47 0%, #4a8d64 100%); color:#fff; border-radius:11px; padding:0.85rem 1.2rem; font-weight:700; font-size:1.05rem; border:none;">
+                    <i class="bi bi-check-circle me-2"></i>确认开通 {{ tier.name }}
+                </button>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
